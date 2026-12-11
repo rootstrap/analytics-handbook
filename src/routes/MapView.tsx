@@ -154,10 +154,21 @@ export function MapView() {
 
   useLayoutEffect(() => {
     measure()
+    // Re-measure whenever the layout can move under the wires: the container resizing (which
+    // includes crossing the breakpoint where the canvas turns), any node reflowing, and the
+    // web fonts arriving after first paint and re-wrapping the labels.
     const ro = new ResizeObserver(measure)
     if (canvas.current) ro.observe(canvas.current)
-    document.fonts?.ready.then(measure)
-    return () => ro.disconnect()
+    nodes.current.forEach((el) => ro.observe(el))
+    let alive = true
+    const onFonts = () => alive && measure()
+    document.fonts?.ready.then(onFonts)
+    document.fonts?.addEventListener('loadingdone', onFonts)
+    return () => {
+      alive = false
+      ro.disconnect()
+      document.fonts?.removeEventListener('loadingdone', onFonts)
+    }
   }, [measure])
 
   const pick = (target: EventTarget | null) =>
@@ -182,22 +193,6 @@ export function MapView() {
         <p className="lede">{MAP.lede}</p>
       </header>
 
-      <h2 className="sh">{MAP.pathsHeading}</h2>
-      <div className="paths">
-        {PATHS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            aria-pressed={path === p.id}
-            onClick={() => setPath(path === p.id ? null : p.id)}
-          >
-            <b>{p.label}</b>
-            <span>{p.sub}</span>
-          </button>
-        ))}
-      </div>
-      {active && <p className="guidance">{active.guidance}</p>}
-
       <h2 className="sh">{MAP.mapHeading}</h2>
       <p className="hint">{MAP.hint}</p>
 
@@ -214,6 +209,7 @@ export function MapView() {
           {wires.map((w) => (
             <path
               key={w.id}
+              data-w={w.id}
               d={w.d}
               className={`wire ${w.kind}${hot && w.touches.includes(hot) ? ' lit' : ''}`}
             />
@@ -293,6 +289,22 @@ export function MapView() {
           })}
         </div>
       </div>
+
+      <h2 className="sh">{MAP.pathsHeading}</h2>
+      <div className="paths">
+        {PATHS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            aria-pressed={path === p.id}
+            onClick={() => setPath(path === p.id ? null : p.id)}
+          >
+            <b>{p.label}</b>
+            <span>{p.sub}</span>
+          </button>
+        ))}
+      </div>
+      {active && <p className="guidance">{active.guidance}</p>}
 
       <section className="short">
         <h2>{MAP.shortHeading}</h2>
