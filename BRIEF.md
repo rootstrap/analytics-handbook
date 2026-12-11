@@ -1,0 +1,117 @@
+# Interaction brief
+
+The first pass organised the information well and is dull to use. This brief says what to build
+instead. Read it before touching components.
+
+## What is wrong now, precisely
+
+1. **The map is not a map.** It is a vertical stack of cards. There is no spatial relationship
+   between the four phases, no visible connection between Tooling and the five steps it feeds,
+   and the two gates are a pill floating between two boxes. A reader learns nothing from the
+   shape of it.
+2. **Nothing moves.** No transition between levels, no hover that teaches anything, no sense of
+   travelling through a system.
+3. **The paths dim instead of route.** Choosing "I am verifying events" greys out 80% of a page
+   you then scroll past anyway. It should take you somewhere.
+4. **Levels 1 and 2 are prose in boxes.** The step page is three paragraphs and a border. There
+   is no sense of being at step 4 of 11, and no fluid way to move along them.
+5. **The sprites are decoration.** They sit in a tile and do nothing.
+
+## What to build
+
+### Level 0, the map: one canvas, no scroll
+
+A single screen that holds the whole system, drawn as a diagram rather than stacked as cards.
+Think of a track, not a list.
+
+- **A horizontal track** of the eleven steps, grouped under the four phases. Each step is a node
+  on the track with its number and a short label.
+- **The Method sits above** the track as a band, with connectors dropping into every phase: it
+  governs all of them.
+- **Tooling sits below**, with connectors rising into exactly the five tool-dependent steps
+  (04, 05, 08, 09, 10) and nowhere else. The asymmetry is the point and should be visible
+  without reading a word.
+- **The two gates are a barrier on the seam** between Set Up and Build, drawn across the track,
+  not a pill beside it. You can see that everything has to pass through them.
+- **Example and State** hang off the canvas as two small nodes, clearly secondary.
+
+Draw the connectors as SVG paths behind the nodes. On hover of a step, light the connectors that
+touch it and dim the rest. That single behaviour teaches the dependency structure better than any
+paragraph on the page.
+
+At phone width the canvas becomes a vertical track with the same connectors, not a different
+layout and not a card list.
+
+### The paths re-route, they do not dim
+
+Choosing "I am verifying events" rebuilds the track to the steps that path contains, animates the
+others out, and moves the detail to the first step of the path. Choosing again restores the full
+track. The guidance line stays, but it is the smaller half of the behaviour.
+
+### Levels 1 and 2 live on the same canvas
+
+Do not navigate away from the map to read a step. Selecting a node opens the detail in place,
+under or beside the track, and the track stays visible with the current node marked. Moving to
+the next step slides the detail, it does not reload a page.
+
+- Left and right arrow keys move along the track.
+- The URL still updates (`#/step/...`) so a link to a step works.
+- An area node opens the same way, with its longer level-1 content.
+
+This is the main change: one canvas you move around inside, not four pages you navigate between.
+
+### Motion, within the design system's limits
+
+The source system says motion is restrained: `240ms`, `cubic-bezier(0.22, 1, 0.36, 1)`, and never
+bouncy, never parallax, never scroll-jacking. Within that:
+
+- Connectors draw in once on first paint, using `stroke-dasharray` and `stroke-dashoffset`.
+- The detail panel cross-fades and shifts 8px when the selected node changes.
+- Nodes lift on hover by a background step only, no scale transforms.
+- Respect `prefers-reduced-motion`: everything above becomes instant, nothing breaks.
+
+### Give the sprites a job
+
+Right now they are ornaments. Pick one of these and commit to it:
+
+- The gate sprite closes and opens as you cross the seam.
+- The step node carries its own small sprite and the current one is the only coloured sprite on
+  the canvas.
+- Bun appears once per session, bottom corner, and says the one thing worth knowing on that
+  screen.
+
+Any of the three is better than a static tile.
+
+## What must not change
+
+- **The design system.** Dark by default on `#191a1b`, cards on `#242425` with no border and no
+  shadow, the one chartreuse accent, Poppins Title Case headings, Inter body. The tokens are in
+  `src/styles/tokens.css` with their source names.
+- **Badges.** One shape, solid fill, ink text, never an opacity. Four meanings only: purple for
+  where you are and what a step needs, green for complete, sky for partial, pink for missing.
+- **Content as data.** Everything readable lives in `src/data`. Correcting a sentence or adding a
+  step must never mean editing a component.
+- **The anonymisation.** No names, no decision identifiers, no project identifiers, no internal
+  file paths, nothing about that project's consent or retention decisions. This repository is
+  public.
+- **The deviations already recorded in the README**: tertiary accents used as UI surfaces, and
+  pixel sprites instead of the monoline icon set. Keep both, keep them written down.
+
+## Order of work
+
+1. Rebuild Level 0 as the canvas with connectors and the gate barrier. Everything else depends
+   on it.
+2. Move the step and area detail onto that canvas, with keyboard navigation.
+3. Make the paths re-route instead of dim.
+4. Add the motion, with the reduced-motion fallback.
+5. Give the sprites their job.
+
+Each of those is shippable on its own. Do not do them all in one commit.
+
+## Checks before you call any of it done
+
+- `npm run typecheck` and `npm run build` are clean.
+- No horizontal scroll at 390px.
+- Tab reaches every node and the focus ring is visible on the dark ground.
+- With `prefers-reduced-motion: reduce`, nothing animates and nothing is missing.
+- A link straight to `#/step/prove-the-event-arrived` lands on that step with the track drawn.
