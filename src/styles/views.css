@@ -96,7 +96,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   --surface: var(--bg); --well: var(--bg-elevated);
   position: relative; display: grid;
   grid-template-columns: var(--cols);
-  grid-template-rows: auto 32px auto auto 40px auto auto;
+  grid-template-rows: auto 32px auto auto 40px auto;
   column-gap: var(--s-2);
   margin-top: var(--s-6);
 }
@@ -108,7 +108,6 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   transition: stroke var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 .wire.track { stroke-width: 2; }
-.wire.leash { stroke: var(--line-strong); stroke-dasharray: 3 5; }
 .canvas.has-hot .wire { opacity: 0.18; }
 .canvas.has-hot .wire.lit { opacity: 1; stroke: var(--accent); }
 
@@ -125,7 +124,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .cv-method { grid-column: 1 / -1; grid-row: 1; }
 .cv-tooling { grid-column: 1 / var(--tool-end); grid-row: 6; }
 /* off the chosen path: still there for reference, dimmed */
-.band.muted, .cv-gate.muted, .chip.muted { opacity: 0.32; }
+.band.muted, .cv-gate.muted { opacity: 0.32; }
 .wire.muted { opacity: 0.32; }
 
 /* phase brackets: the Method connector lands on the line */
@@ -183,22 +182,8 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .cv-gate .tile { position: relative; order: -1; border-radius: var(--r-sm); }
 .cv-gate:hover .lbl, .cv-gate:focus-visible .lbl { background: var(--rs-neutral-700); color: var(--fg); }
 
-/* Example and State hang off the end of the track */
-.cv-aside {
-  grid-column: 1 / -1; grid-row: 7; justify-self: end;
-  display: flex; gap: var(--s-2); margin-top: var(--s-6);
-}
-.chip {
-  display: inline-flex; align-items: center; gap: var(--s-2); text-decoration: none;
-  padding: 4px 12px 4px 4px; border-radius: var(--r-md); background: var(--well);
-  font: 600 0.8125rem var(--f-body); color: var(--fg-muted);
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.chip .tile { border-radius: var(--r-sm); }
-.chip:hover, .chip:focus-visible { background: var(--rs-neutral-700); color: var(--fg); }
-
 /* where you are: a purple badge on the open area, the purple dot on the open step */
-.band[aria-current], .chip[aria-current] { background: var(--rs-neutral-700); color: var(--fg); }
+.band[aria-current] { background: var(--rs-neutral-700); color: var(--fg); }
 .band .badge { margin-left: auto; }
 .cv-gate[aria-current] .lbl {
   background: var(--rs-accent-purple); color: var(--ink);
@@ -252,7 +237,6 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   }
   .cv-gate .bar { top: 50%; bottom: auto; left: -20px; right: -20px; width: auto; height: 6px; margin: -3px 0 0; }
   .cv-gate .tile { order: 1; margin: 0; }
-  .cv-aside { grid-column: 2 / 4; grid-row: var(--aside-row); justify-self: start; }
   .band .badge { display: none; }
   .canvas.bands-low .band { justify-content: flex-end; padding: var(--s-4) 0 0; }
   /* the detail opens inside the track, under its node, across the whole canvas */
@@ -268,6 +252,16 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
     --surface: var(--bg-elevated); --well: var(--bg-elevated-2);
     background: var(--surface); border-radius: var(--r-lg); padding: var(--s-6);
   }
+  /* every label has room for two lines and breaks them evenly, so the labels line up above
+     their dots whatever their length; a short one sits on the lower line */
+  .cv-step .lbl {
+    display: grid; align-content: end; min-height: calc(2 * 1.3em);
+    text-wrap: balance;
+  }
+}
+/* where the page is narrowest and still wide, the stations take the room the gaps had */
+@media (min-width: 1000px) and (max-width: 1135px) {
+  .canvas { column-gap: var(--s-1); padding-inline: var(--s-4); }
 }
 
 /* ---- the rail: wide, with a detail open, the track collapses to a column at the side ----
@@ -353,11 +347,11 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
    fade in. Under reduced motion none of this runs and everything is simply there. */
 .cv-step.leaving, .r-step.leaving, .wire.leaving { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .wires.drawing .wire:not(.leash) {
+  .wires.drawing .wire {
     stroke-dasharray: 1; stroke-dashoffset: 1;
     animation: wire-draw var(--dur) var(--ease) forwards;
   }
-  .wires.drawing .wire.leash, .wire.enter { animation: wire-in var(--dur) var(--ease) both; }
+  .wire.enter { animation: wire-in var(--dur) var(--ease) both; }
   .cv-step.entering, .r-step.entering { animation: node-in var(--dur) var(--ease) both; }
   /* the track and the rail turn into each other with a fade */
   .rail, .canvas.unrail { animation: node-in var(--dur) var(--ease) both; }

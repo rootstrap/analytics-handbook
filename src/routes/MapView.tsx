@@ -25,7 +25,6 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 const area = (id: string) => AREAS.find((a) => a.id === id)!
 const stepKey = (n: string) => `step-${n}`
 const phaseKey = (p: string) => `phase-${p}`
-const ASIDE = ['example', 'state'] as const
 const SEAM = PHASES.indexOf(MAP.gates.after)
 const phaseOf = (s: Step) => PHASES.indexOf(s.phase)
 const needsToolWire = (s: Step) => (TOOL_STEPS as readonly string[]).includes(s.n)
@@ -82,7 +81,7 @@ function trackFor(path: PathOption, steps: Step[]) {
 interface Box { l: number; t: number; r: number; b: number; cx: number; cy: number }
 interface Wire {
   id: string
-  kind: 'track' | 'method' | 'tool' | 'leash'
+  kind: 'track' | 'method' | 'tool'
   d: string
   touches: string[]
   /** New after a rebuild of the track: fades in once. */
@@ -134,7 +133,7 @@ export function MapView({ route }: { route: Route }) {
    */
   const lit = (areaId: string) => !path || !pathSteps || path.areas.includes(areaId)
   const wireMuted = (w: Wire) =>
-    w.kind === 'method' ? !lit('method') : w.kind === 'tool' ? !lit('tooling') : w.kind === 'leash' ? !lit(w.touches[0]) : false
+    w.kind === 'method' ? !lit('method') : w.kind === 'tool' ? !lit('tooling') : false
   const sequence = track.sequence
 
   // The track on screen lags the one asked for by one beat when steps have to leave: they
@@ -247,19 +246,6 @@ export function MapView({ route }: { route: Route }) {
         touches: [stepKey(prev.n), stepKey(step.n), ...(seam ? ['gate'] : [])],
       })
     })
-
-    // Example and State hang off the end of the track.
-    const lastStep = seq[seq.length - 1]
-    const last = box(stepKey(lastStep.n))
-    for (const id of ASIDE) {
-      const c = box(id)
-      out.push({
-        id: `l-${id}`,
-        kind: 'leash',
-        d: `M ${last.cx} ${last.b} V ${c.t - 20} C ${last.cx} ${c.t - 8}, ${c.cx} ${c.t - 12}, ${c.cx} ${c.t}`,
-        touches: [id, stepKey(lastStep.n)],
-      })
-    }
 
     // Wires that a rebuild brings in fade in; the first paint draws instead.
     const now = performance.now()
@@ -405,7 +391,6 @@ export function MapView({ route }: { route: Route }) {
     '--cols': shown.template,
     '--rows': rows,
     '--tool-end': shown.toolEnd ?? -1,
-    '--aside-row': rows + 1,
   } as CSSProperties
 
   const here = (key: string) => (currentHot === key ? ('page' as const) : undefined)
@@ -588,7 +573,7 @@ export function MapView({ route }: { route: Route }) {
                   key={w.id}
                   data-w={w.id}
                   d={w.d}
-                  pathLength={w.kind === 'leash' ? undefined : 1}
+                  pathLength={1}
                   className={[
                     'wire',
                     w.kind,
@@ -625,20 +610,6 @@ export function MapView({ route }: { route: Route }) {
               <span className="blurb">{MAP.tooling.blurb}</span>
               {here('tooling') && <Badge tone="purple">{MAP.detail.here}</Badge>}
             </a>
-
-            <div className="cv-aside">
-              {ASIDE.map((id) => {
-                const a = area(id)
-                return (
-                  <a key={id} ref={reg(id)} className={`chip${lit(id) ? '' : ' muted'}`} href={link({ name: 'area', id: a.id })} data-hot={id} title={a.blurb} aria-current={here(id)}>
-                    <Tile icon={a.icon} accent={a.accent} size={27} />
-                    <span>{a.title}</span>
-                    <span className="vh">: {a.blurb}</span>
-                    {here(id) && <Badge tone="purple">{MAP.detail.here}</Badge>}
-                  </a>
-                )
-              })}
-            </div>
           </div>
           )}
 

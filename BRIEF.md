@@ -33,7 +33,8 @@ Think of a track, not a list.
   without reading a word.
 - **The two gates are a barrier on the seam** between Set Up and Build, drawn across the track,
   not a pill beside it. You can see that everything has to pass through them.
-- **Example and State** hang off the canvas as two small nodes, clearly secondary.
+- **Example and State** are not on the canvas. They sit in the header with the other areas:
+  they are reference, not part of the procedure, and a node hanging off the track said otherwise.
 
 Draw the connectors as SVG paths behind the nodes. On hover of a step, light the connectors that
 touch it and dim the rest. That single behaviour teaches the dependency structure better than any
@@ -50,13 +51,34 @@ track. The guidance line stays, but it is the smaller half of the behaviour.
 
 ### Levels 1 and 2 live on the same canvas
 
-Do not navigate away from the map to read a step. Selecting a node opens the detail in place,
-under or beside the track, and the track stays visible with the current node marked. Moving to
-the next step slides the detail, it does not reload a page.
+Do not navigate away from the map to read a step. Selecting a node opens its detail without
+leaving the canvas, and the track stays on screen with the current node marked. Moving to the
+next step cross-fades the detail, it does not reload a page.
 
-- Left and right arrow keys move along the track.
-- The URL still updates (`#/step/...`) so a link to a step works.
+On a wide screen (1000px and up) the track turns into a rail when a node opens:
+
+- **The map view is the horizontal track**, the protagonist, with nothing open.
+- **Opening a step or an area collapses the track into a rail** fixed at the left, about 240px
+  wide, that does not scroll. The eleven stations run down it with the current one marked, all
+  of them clickable, Method compact above them and Tooling compact below, the gate a bar
+  straight across.
+- **The detail takes the main area to the right and is the only thing that scrolls.** It
+  starts at the top of the screen, beside the rail, never under the track.
+- **Going back to the map** (Escape, or the map link) opens the rail into the horizontal track
+  again.
+
+Below 1000px there is no rail: the canvas is the vertical track, and the detail opens inside it,
+right under its node.
+
+The detail goes beside the track, not under it, on purpose. Under the track it meant a long
+empty stretch between the node you clicked and what it opened, and a page that read like a
+document stacked top to bottom. The rail keeps the whole procedure in view while you read one
+step of it.
+
+- Left and right arrow keys move along the track, on the rail as on the map.
+- The URL still updates (`#/step/...`) so a link to a step works, and lands with the rail drawn.
 - An area node opens the same way, with its longer level-1 content.
+- The header says where you are: the open step or area, and the chosen path as a chip.
 
 This is the main change: one canvas you move around inside, not four pages you navigate between.
 
