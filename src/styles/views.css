@@ -252,8 +252,8 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 }
 
 /* wide: the track sticks to the top and the detail scrolls under it, so the track never
-   leaves the screen, as long as it takes at most 40% of the viewport (MapView measures it and
-   sets .stick). Focus and scrollIntoView stop below it through html's scroll padding, whose
+   leaves the screen, as long as it leaves at least 350px of viewport below it (MapView
+   measures it and sets .stick). Focus and scrollIntoView stop below it through html's scroll padding, whose
    height MapView keeps in --stick-h (0 when not sticky). The padding is there either way, so
    sticking never changes the height it was measured at. Narrow: nothing is sticky. */
 @media (min-width: 1000px) {

@@ -16,6 +16,8 @@ const VERTICAL = '(max-width: 999px)'
 const REDUCED = '(prefers-reduced-motion: reduce)'
 /** The design system's one motion: --dur and --ease in tokens.css. */
 const DUR = 240
+/** Wide, the track sticks only if it leaves at least this much viewport height below it. */
+const STICK_ROOM = 350
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
 const area = (id: string) => AREAS.find((a) => a.id === id)!
@@ -116,7 +118,8 @@ export function MapView({ route }: { route: Route }) {
   const nodes = useRef(new Map<string, HTMLElement>())
   const [wires, setWires] = useState<Wire[]>([])
   const [size, setSize] = useState({ w: 0, h: 0 })
-  // Wide, the track sticks to the top, but only while it takes at most 40% of the viewport.
+  // Wide, the track sticks to the top, but only while it leaves at least STICK_ROOM pixels of
+  // viewport below it for the detail to scroll in.
   const [stick, setStick] = useState(false)
   const stickRef = useRef(false)
   const [hot, setHot] = useState<string | null>(null)
@@ -289,7 +292,7 @@ export function MapView({ route }: { route: Route }) {
     // Once their fade is over, arriving wires drop the class.
     if (out.some((w) => w.enter)) window.setTimeout(measure, DUR + 20)
     setSize({ w: R.width, h: R.height })
-    const sticks = !vertical && R.height <= window.innerHeight * 0.4
+    const sticks = !vertical && window.innerHeight - R.height >= STICK_ROOM
     stickRef.current = sticks
     setStick(sticks)
     document.documentElement.style.setProperty('--stick-h', sticks ? `${Math.round(R.height)}px` : '0px')
@@ -302,7 +305,7 @@ export function MapView({ route }: { route: Route }) {
     // web fonts arriving after first paint and re-wrapping the labels.
     const ro = new ResizeObserver(measure)
     if (canvas.current) ro.observe(canvas.current)
-    // The 40% rule also moves with the viewport's height, which the observer cannot see.
+    // The room left also moves with the viewport's height, which the observer cannot see.
     window.addEventListener('resize', measure)
     nodes.current.forEach((el) => ro.observe(el))
     let alive = true
