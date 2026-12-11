@@ -162,23 +162,25 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .cv-step[aria-current] .dot, .r-step[aria-current] .dot { border-color: var(--rs-accent-purple); }
 .cv-step[aria-current] .lbl { color: var(--fg); }
 
-/* the gate barrier: across the track, on the seam */
+/* the gate is a barrier, not a station: its line runs the whole height of the canvas, from
+   the Method lane to the Tooling lane, across the track on the seam. The lock and the label
+   sit at the top, above the stations, so nothing of it lines up with the dots. */
 .canvas > .cv-gate { z-index: 2; }
 .cv-gate {
-  grid-column: var(--c); grid-row: 3 / 5;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  text-decoration: none;
+  grid-column: var(--c); grid-row: 2 / 6;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: var(--s-1); padding-top: var(--s-2); text-decoration: none;
 }
 .cv-gate .bar {
-  position: absolute; top: -8px; bottom: -20px; left: 50%; width: 6px; margin-left: -3px;
-  border-radius: 3px; background: var(--rs-accent-purple);
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 6px; margin-left: -3px;
+  background: var(--rs-accent-purple);
 }
 .cv-gate .lbl {
   position: relative; padding: 0 4px; background: var(--surface); white-space: nowrap;
   font: 600 0.625rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--fg-muted); transition: color var(--dur) var(--ease);
 }
-.cv-gate .tile { position: relative; margin-bottom: -4px; }
+.cv-gate .tile { position: relative; order: -1; border-radius: var(--r-sm); }
 .cv-gate:hover .lbl, .cv-gate:focus-visible .lbl { background: var(--rs-neutral-700); color: var(--fg); }
 
 /* Example and State hang off the end of the track */
@@ -242,12 +244,14 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
     grid-column: 2; grid-row: var(--r);
     flex-direction: row; gap: var(--s-4); padding: 0; text-align: left;
   }
+  /* turned, the barrier runs across from the Tooling lane to the Method lane, and its lock
+     sits at the Method end, away from the column of station dots */
   .cv-gate {
     grid-column: 2; grid-row: var(--r);
-    flex-direction: row; justify-content: flex-start; gap: var(--s-3); padding: var(--s-2) 0;
+    flex-direction: row; justify-content: flex-end; gap: var(--s-3); padding: var(--s-2) 0;
   }
   .cv-gate .bar { top: 50%; bottom: auto; left: -20px; right: -20px; width: auto; height: 6px; margin: -3px 0 0; }
-  .cv-gate .tile { order: -1; margin: 0 0 0 -4px; }
+  .cv-gate .tile { order: 1; margin: 0; }
   .cv-aside { grid-column: 2 / 4; grid-row: var(--aside-row); justify-self: start; }
   .band .badge { display: none; }
   .canvas.bands-low .band { justify-content: flex-end; padding: var(--s-4) 0 0; }

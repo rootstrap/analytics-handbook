@@ -533,7 +533,7 @@ export function MapView({ route }: { route: Route }) {
         >
           <i className="bar" aria-hidden="true" />
           <span className="lbl" aria-hidden="true">{MAP.gates.label}</span>
-          <Tile icon={gates.icon} accent={gates.accent} size={40} />
+          <Tile icon={gates.icon} accent={gates.accent} size={32} />
           <span className="vh">{MAP.gates.sr}</span>
         </a>
       )
