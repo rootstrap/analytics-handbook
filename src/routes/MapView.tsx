@@ -3,7 +3,7 @@ import { AREAS } from '@/data/areas'
 import { PATHS } from '@/data/tools'
 import { STEPS, PHASES, TOOL_STEPS } from '@/data/steps'
 import { MAP } from '@/data/map'
-import type { Step } from '@/data/types'
+import type { PathOption, Step } from '@/data/types'
 import { Tile } from '@/components/Tile'
 import { Badge } from '@/components/Badge'
 import { StepDetail } from '@/components/StepDetail'
@@ -18,6 +18,9 @@ const area = (id: string) => AREAS.find((a) => a.id === id)!
 const stepKey = (n: string) => `step-${n}`
 const phaseKey = (p: string) => `phase-${p}`
 const ASIDE = ['example', 'state'] as const
+const SEAM = PHASES.indexOf(MAP.gates.after)
+const phaseOf = (s: Step) => PHASES.indexOf(s.phase)
+const needsToolWire = (s: Step) => (TOOL_STEPS as readonly string[]).includes(s.n)
 
 type Cell =
   | { kind: 'phase'; phase: Step['phase']; col: number; span: number; row: number }
@@ -25,32 +28,50 @@ type Cell =
   | { kind: 'gate'; col: number; row: number }
 
 /**
- * The track, derived from the data. Horizontally each step is a column; vertically each
- * cell is a row. Adding a step or moving the seam means editing data, never this.
+ * The track, derived from the data: the whole procedure, or only the steps of a path.
+ * Horizontally each step is a column, between two flexible gutters so a short track sits in
+ * the middle; vertically each cell is a row. The gate barrier is always drawn on the seam.
  */
-function buildTrack() {
+function buildTrack(sequence: readonly Step[]) {
   const cells: Cell[] = []
-  const template: string[] = []
-  let col = 1
+  const template = ['minmax(0, 1fr)']
+  let col = 2
   let row = 1
-  for (const phase of PHASES) {
-    const steps = STEPS.filter((s) => s.phase === phase)
-    cells.push({ kind: 'phase', phase, col, span: steps.length, row: row++ })
-    for (const step of steps) {
-      cells.push({ kind: 'step', step, col: col++, row: row++ })
-      template.push('minmax(0, 1fr)')
+  PHASES.forEach((phase, i) => {
+    const steps = sequence.filter((s) => s.phase === phase)
+    if (steps.length) {
+      cells.push({ kind: 'phase', phase, col, span: steps.length, row: row++ })
+      for (const step of steps) {
+        cells.push({ kind: 'step', step, col: col++, row: row++ })
+        template.push('minmax(0, 160px)')
+      }
     }
-    if (phase === MAP.gates.after) {
+    if (i === SEAM) {
       cells.push({ kind: 'gate', col: col++, row: row++ })
       template.push('56px')
     }
+  })
+  template.push('minmax(0, 1fr)')
+  const toolCols = cells.flatMap((c) => (c.kind === 'step' && needsToolWire(c.step) ? [c.col] : []))
+  return {
+    cells,
+    sequence,
+    rows: row - 1,
+    template: template.join(' '),
+    /** Where the Tooling band ends on the wide canvas, or null when no step here needs a tool. */
+    toolEnd: toolCols.length ? Math.max(...toolCols) + 1 : null,
+    /** Does this track pass through the gates? */
+    crosses: sequence.some((s) => phaseOf(s) <= SEAM) && sequence.some((s) => phaseOf(s) > SEAM),
   }
-  const colOf = (n: string) => cells.find((c) => c.kind === 'step' && c.step.n === n)!.col
-  const toolEnd = Math.max(...TOOL_STEPS.map(colOf)) + 1
-  return { cells, rows: row - 1, template: template.join(' '), toolEnd }
 }
 
-const TRACK = buildTrack()
+type Track = ReturnType<typeof buildTrack>
+const FULL = buildTrack(STEPS)
+const PATH_TRACKS = new Map<string, Track>()
+function trackFor(path: PathOption, steps: Step[]) {
+  if (!PATH_TRACKS.has(path.id)) PATH_TRACKS.set(path.id, buildTrack(steps))
+  return PATH_TRACKS.get(path.id)!
+}
 
 interface Box { l: number; t: number; r: number; b: number; cx: number; cy: number }
 interface Wire { id: string; kind: 'track' | 'method' | 'tool' | 'leash'; d: string; touches: string[] }
@@ -70,10 +91,6 @@ function useMedia(query: string) {
 const hotOfArea = (id: string) => (id === 'gates' ? 'gate' : id)
 
 export function MapView({ route }: { route: Route }) {
-  const [path, setPath] = useState<string | null>(null)
-  const active = PATHS.find((p) => p.id === path)
-  const off = (n: string) => !!active && active.steps.length > 0 && !active.steps.includes(n)
-
   const vertical = useMedia(VERTICAL)
   const canvas = useRef<HTMLDivElement>(null)
   const nodes = useRef(new Map<string, HTMLElement>())
@@ -83,25 +100,47 @@ export function MapView({ route }: { route: Route }) {
   const detail = useRef<HTMLElement>(null)
   const pendingFocus = useRef<string | null>(null)
 
-  // Where you are. Levels 1 and 2 open on this canvas; the URL says which node is open.
-  const currentStep = route.name === 'step' ? STEPS.find((s) => s.slug === route.slug) : undefined
-  const currentArea = route.name === 'area' ? AREAS.find((a) => a.id === route.id) : undefined
+  // The path, from the URL. A path with steps rebuilds the track to them; a path without
+  // steps opens its area and leaves the track whole.
+  const path = PATHS.find((p) => p.id === route.path)
+  const pathSteps = path && path.steps.length ? STEPS.filter((s) => path.steps.includes(s.n)) : null
+
+  // What is open. A path entered on its own (#/path/verifying) opens at its start.
+  const open: Route =
+    route.name !== 'map' || !path
+      ? route
+      : pathSteps
+        ? { name: 'step', slug: pathSteps[0].slug, path: path.id }
+        : path.area
+          ? { name: 'area', id: path.area, path: path.id }
+          : route
+  const currentStep = open.name === 'step' ? STEPS.find((s) => s.slug === open.slug) : undefined
+  const currentArea = open.name === 'area' ? AREAS.find((a) => a.id === open.id) : undefined
   const currentHot = currentStep ? stepKey(currentStep.n) : currentArea ? hotOfArea(currentArea.id) : null
-  const stepIndex = currentStep ? STEPS.indexOf(currentStep) : -1
+
+  // A step that is not on the path (an old link, say) shows on the whole track.
+  const rebuilt = !!path && !!pathSteps && (!currentStep || pathSteps.includes(currentStep))
+  const track = rebuilt ? trackFor(path!, pathSteps!) : FULL
+  const sequence = track.sequence
+  const stepIndex = currentStep ? sequence.indexOf(currentStep) : -1
   const routeKey = href(route)
+  /** Links on the canvas keep the path while one is chosen. */
+  const link = (r: Route) => href({ ...r, path: path?.id })
 
   // Narrow: the detail opens inside the track, right under its node, and later rows move down.
   // Wide: it opens under the whole track. Areas without a node on the track open at the end.
   const anchorCell =
-    route.name === 'map'
+    open.name === 'map'
       ? undefined
-      : TRACK.cells.find(
+      : track.cells.find(
           (c) => (c.kind === 'step' && currentStep === c.step) || (c.kind === 'gate' && currentHot === 'gate'),
         )
   const anchorRow = anchorCell ? anchorCell.row : null
   const rowOf = (r: number) => (anchorRow !== null && r > anchorRow ? r + 1 : r)
-  const rows = TRACK.rows + (anchorRow !== null ? 1 : 0)
+  const rows = track.rows + (anchorRow !== null ? 1 : 0)
   const detailRow = anchorRow !== null ? anchorRow + 1 : rows + 2
+  // Narrow, the open detail cuts the side bands in two; their labels go in the longer piece.
+  const bandsLow = anchorRow !== null && rows - anchorRow > anchorRow
 
   const reg = useCallback(
     (key: string) => (el: HTMLElement | null) => {
@@ -121,38 +160,40 @@ export function MapView({ route }: { route: Route }) {
       const t = r.top - R.top
       return { l, t, r: l + r.width, b: t + r.height, cx: l + r.width / 2, cy: t + r.height / 2 }
     }
+    const seq = track.sequence
     const out: Wire[] = []
 
-    // Method drops into every phase.
+    // Method drops into every phase on the track.
     const m = box('method')
-    for (const phase of PHASES) {
-      const p = box(phaseKey(phase))
+    for (const c of track.cells) {
+      if (c.kind !== 'phase') continue
+      const p = box(phaseKey(c.phase))
       out.push({
-        id: `m-${phase}`,
+        id: `m-${c.phase}`,
         kind: 'method',
         d: vertical ? `M ${m.l} ${p.cy} H ${p.r}` : `M ${p.cx} ${m.b} V ${p.t}`,
-        touches: ['method', ...STEPS.filter((s) => s.phase === phase).map((s) => stepKey(s.n))],
+        touches: ['method', ...seq.filter((s) => s.phase === c.phase).map((s) => stepKey(s.n))],
       })
     }
 
-    // Tooling rises into the tool-dependent steps, and only those.
+    // Tooling rises into the tool-dependent steps on the track, and only those.
     const tl = box('tooling')
-    for (const n of TOOL_STEPS) {
-      const s = box(stepKey(n))
+    for (const step of seq.filter(needsToolWire)) {
+      const s = box(stepKey(step.n))
       out.push({
-        id: `t-${n}`,
+        id: `t-${step.n}`,
         kind: 'tool',
         d: vertical ? `M ${tl.r} ${s.cy} H ${s.l}` : `M ${s.cx} ${tl.t} V ${s.b}`,
-        touches: ['tooling', stepKey(n)],
+        touches: ['tooling', stepKey(step.n)],
       })
     }
 
     // The track itself, one segment per pair so a hover can light just its neighbours.
-    STEPS.slice(1).forEach((step, i) => {
-      const prev = STEPS[i]
+    seq.slice(1).forEach((step, i) => {
+      const prev = seq[i]
       const a = box(stepKey(prev.n))
       const b = box(stepKey(step.n))
-      const seam = prev.phase === MAP.gates.after && step.phase !== prev.phase
+      const seam = phaseOf(prev) <= SEAM && phaseOf(step) > SEAM
       out.push({
         id: `k-${prev.n}`,
         kind: 'track',
@@ -162,20 +203,21 @@ export function MapView({ route }: { route: Route }) {
     })
 
     // Example and State hang off the end of the track.
-    const last = box(stepKey(STEPS[STEPS.length - 1].n))
+    const lastStep = seq[seq.length - 1]
+    const last = box(stepKey(lastStep.n))
     for (const id of ASIDE) {
       const c = box(id)
       out.push({
         id: `l-${id}`,
         kind: 'leash',
         d: `M ${last.cx} ${last.b} V ${c.t - 20} C ${last.cx} ${c.t - 8}, ${c.cx} ${c.t - 12}, ${c.cx} ${c.t}`,
-        touches: [id, stepKey(STEPS[STEPS.length - 1].n)],
+        touches: [id, stepKey(lastStep.n)],
       })
     }
 
     setWires(out)
     setSize({ w: R.width, h: R.height })
-  }, [vertical])
+  }, [vertical, track])
 
   useLayoutEffect(() => {
     measure()
@@ -203,7 +245,7 @@ export function MapView({ route }: { route: Route }) {
     const key = pendingFocus.current
     pendingFocus.current = null
     if (key) canvas.current?.querySelector<HTMLElement>(`[data-hot="${key}"]`)?.focus({ preventScroll: true })
-    if (route.name === 'map' || !detail.current) return
+    if (open.name === 'map' || !detail.current) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     detail.current.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
     // Runs once per route on purpose: everything else it reads follows from the route.
@@ -220,44 +262,57 @@ export function MapView({ route }: { route: Route }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [keyboard])
 
-  // Left and right move along the track; Escape closes the detail.
+  // Left and right move along the track as it stands; Escape closes the detail and the path.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
       if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return
       if (e.key === 'Escape') {
-        if (route.name !== 'map') window.location.hash = '#/'
+        if (open.name !== 'map' || path) window.location.hash = '#/'
         return
       }
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-      const last = STEPS.length - 1
+      const last = sequence.length - 1
       const to =
         e.key === 'ArrowRight'
           ? stepIndex < 0 ? 0 : Math.min(stepIndex + 1, last)
           : stepIndex < 0 ? last : Math.max(stepIndex - 1, 0)
       if (to === stepIndex) return
       e.preventDefault()
-      if (canvas.current?.contains(document.activeElement)) pendingFocus.current = stepKey(STEPS[to].n)
-      window.location.hash = `#/step/${STEPS[to].slug}`
+      if (canvas.current?.contains(document.activeElement)) pendingFocus.current = stepKey(sequence[to].n)
+      window.location.hash = link({ name: 'step', slug: sequence[to].slug })
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [route.name, stepIndex])
+  }, [open.name, path, sequence, stepIndex]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Choosing a path rebuilds the track; choosing it again restores the whole one. */
+  const choose = (p: PathOption) => {
+    if (route.path === p.id) {
+      window.location.hash = href(open.name === 'map' ? { name: 'map' } : { ...open, path: undefined })
+    } else {
+      window.location.hash = href({ name: 'map', path: p.id })
+    }
+  }
 
   const pick = (target: EventTarget | null) =>
     setHot((target as HTMLElement | null)?.closest<HTMLElement>('[data-hot]')?.dataset.hot ?? null)
 
   const canvasStyle = {
-    '--cols': TRACK.template,
+    '--cols': track.template,
     '--rows': rows,
-    '--tool-end': TRACK.toolEnd,
+    '--tool-end': track.toolEnd ?? -1,
     '--aside-row': rows + 1,
   } as CSSProperties
 
   const here = (key: string) => (currentHot === key ? ('page' as const) : undefined)
 
+  const method = area('method')
+  const tooling = area('tooling')
+  const gates = area('gates')
+
   const detailEl =
-    route.name === 'map' ? null : (
+    open.name === 'map' ? null : (
       <section
         key="detail"
         ref={detail}
@@ -267,7 +322,7 @@ export function MapView({ route }: { route: Route }) {
       >
         {keyboard && <p className="keys">{MAP.detail.keys}</p>}
         {currentStep ? (
-          <StepDetail step={currentStep} />
+          <StepDetail step={currentStep} sequence={sequence} link={(s) => link({ name: 'step', slug: s.slug })} />
         ) : currentArea ? (
           <AreaDetail area={currentArea} />
         ) : (
@@ -293,8 +348,8 @@ export function MapView({ route }: { route: Route }) {
       return (
         <a
           key="gate"
-          className="cv-gate"
-          href={`#/area/${gates.id}`}
+          className={`cv-gate${track.crosses ? '' : ' muted'}`}
+          href={link({ name: 'area', id: gates.id })}
           data-hot="gate"
           aria-current={here('gate')}
           style={{ '--c': c.col, '--r': rowOf(c.row) } as CSSProperties}
@@ -310,8 +365,8 @@ export function MapView({ route }: { route: Route }) {
     return (
       <a
         key={s.n}
-        className={`cv-step${off(s.n) ? ' off' : ''}`}
-        href={`#/step/${s.slug}`}
+        className="cv-step"
+        href={link({ name: 'step', slug: s.slug })}
         data-hot={stepKey(s.n)}
         aria-current={currentStep === s ? 'step' : undefined}
         title={s.title}
@@ -326,10 +381,6 @@ export function MapView({ route }: { route: Route }) {
     )
   }
 
-  const method = area('method')
-  const tooling = area('tooling')
-  const gates = area('gates')
-
   return (
     <main className="page">
       <header className="hero compact">
@@ -343,7 +394,7 @@ export function MapView({ route }: { route: Route }) {
 
       <div
         ref={canvas}
-        className={`canvas${hot ? ' has-hot' : ''}${currentArea?.id === 'procedure' ? ' on-procedure' : ''}`}
+        className={`canvas${hot ? ' has-hot' : ''}${currentArea?.id === 'procedure' ? ' on-procedure' : ''}${bandsLow ? ' bands-low' : ''}`}
         style={canvasStyle}
         onPointerOver={(e) => pick(e.target)}
         onPointerLeave={() => setHot(null)}
@@ -361,19 +412,25 @@ export function MapView({ route }: { route: Route }) {
           ))}
         </svg>
 
-        <a ref={reg('method')} className="band cv-method" href={`#/area/${method.id}`} data-hot="method" aria-current={here('method')}>
+        <a ref={reg('method')} className="band cv-method" href={link({ name: 'area', id: method.id })} data-hot="method" aria-current={here('method')}>
           <Tile icon={method.icon} accent={method.accent} size={40} />
           <b>{method.title}</b>
           <span className="blurb">{MAP.method.blurb}</span>
           {here('method') && <Badge tone="purple">{MAP.detail.here}</Badge>}
         </a>
 
-        {TRACK.cells.map((c) => {
+        {track.cells.map((c) => {
           const cell = renderCell(c)
           return vertical && c === anchorCell && detailEl ? [cell, detailEl] : cell
         })}
 
-        <a ref={reg('tooling')} className="band cv-tooling" href={`#/area/${tooling.id}`} data-hot="tooling" aria-current={here('tooling')}>
+        <a
+          ref={reg('tooling')}
+          className={`band cv-tooling${track.toolEnd === null ? ' muted' : ''}`}
+          href={link({ name: 'area', id: tooling.id })}
+          data-hot="tooling"
+          aria-current={here('tooling')}
+        >
           <Tile icon={tooling.icon} accent={tooling.accent} size={40} />
           <b>{tooling.title}</b>
           <span className="blurb">{MAP.tooling.blurb}</span>
@@ -384,7 +441,7 @@ export function MapView({ route }: { route: Route }) {
           {ASIDE.map((id) => {
             const a = area(id)
             return (
-              <a key={id} ref={reg(id)} className="chip" href={`#/area/${a.id}`} data-hot={id} title={a.blurb} aria-current={here(id)}>
+              <a key={id} ref={reg(id)} className="chip" href={link({ name: 'area', id: a.id })} data-hot={id} title={a.blurb} aria-current={here(id)}>
                 <Tile icon={a.icon} accent={a.accent} size={27} />
                 <span>{a.title}</span>
                 <span className="vh">: {a.blurb}</span>
@@ -400,18 +457,13 @@ export function MapView({ route }: { route: Route }) {
       <h2 className="sh">{MAP.pathsHeading}</h2>
       <div className="paths">
         {PATHS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            aria-pressed={path === p.id}
-            onClick={() => setPath(path === p.id ? null : p.id)}
-          >
+          <button key={p.id} type="button" aria-pressed={route.path === p.id} onClick={() => choose(p)}>
             <b>{p.label}</b>
             <span>{p.sub}</span>
           </button>
         ))}
       </div>
-      {active && <p className="guidance">{active.guidance}</p>}
+      {path && <p className="guidance">{path.guidance}</p>}
 
       <section className="short">
         <h2>{MAP.shortHeading}</h2>

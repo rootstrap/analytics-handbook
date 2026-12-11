@@ -1,26 +1,32 @@
 import { useEffect, useState } from 'react'
 
-export type Route =
+/**
+ * Where you are on the canvas, and optionally which path the track is rebuilt to.
+ * #/path/verifying alone opens the path at its start; a step or area can follow it.
+ */
+export type Route = (
   | { name: 'map' }
   | { name: 'area'; id: string }
   | { name: 'step'; slug: string }
+) & { path?: string }
 
-const AREA = /^#\/area\/([a-z-]+)$/
-const STEP = /^#\/step\/([a-z0-9-]+)$/
+const HASH = /^#\/(?:path\/([a-z-]+))?(?:\/?(area|step)\/([a-z0-9-]+))?$/
 
 export function parse(hash: string): Route {
-  const a = AREA.exec(hash)
-  if (a) return { name: 'area', id: a[1] }
-  const s = STEP.exec(hash)
-  if (s) return { name: 'step', slug: s[1] }
-  return { name: 'map' }
+  const m = HASH.exec(hash)
+  if (!m) return { name: 'map' }
+  const path = m[1] ? { path: m[1] } : {}
+  if (m[2] === 'area') return { name: 'area', id: m[3], ...path }
+  if (m[2] === 'step') return { name: 'step', slug: m[3], ...path }
+  return { name: 'map', ...path }
 }
 
 export function href(route: Route): string {
+  const base = route.path ? `#/path/${route.path}` : '#'
   switch (route.name) {
-    case 'area': return `#/area/${route.id}`
-    case 'step': return `#/step/${route.slug}`
-    default: return '#/'
+    case 'area': return `${base}/area/${route.id}`
+    case 'step': return `${base}/step/${route.slug}`
+    default: return route.path ? base : '#/'
   }
 }
 

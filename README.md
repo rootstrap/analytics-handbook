@@ -8,7 +8,8 @@ the two gates, and one worked example.
 ## What this is
 
 A small website, not a document. It opens on a map of six areas; every node is a link. Pick an
-area to go deeper, or pick what you are here to do and the map dims everything you do not need.
+area to go deeper, or pick what you are here to do and the track rebuilds itself to the steps you
+need, opening the first of them. Each path has its own link, such as `#/path/verifying`.
 
 Four levels, and each one is useful on its own:
 

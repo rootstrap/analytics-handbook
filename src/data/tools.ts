@@ -66,8 +66,8 @@ export const PATHS: PathOption[] = [
     guidance: 'The method is untouched. Write one plug and one adapter, and the five tool-dependent steps light up. The checklist is in Tooling.',
   },
   {
-    id: 'understanding', label: 'I just want to understand it', sub: 'No project in hand',
-    steps: [],
+    id: 'understanding', label: 'I just want to understand it', sub: 'Start with the Method',
+    steps: [], area: 'method',
     guidance: 'Read the Method, then the Procedure end to end. Twenty minutes, and you will be able to explain the system to someone else.',
   },
 ]

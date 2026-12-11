@@ -48,7 +48,9 @@ export interface PathOption {
   id: string
   label: string
   sub: string
-  /** Step numbers this path cares about. */
+  /** Step numbers this path cares about. Choosing the path rebuilds the track to these. */
   steps: string[]
+  /** A path with no steps opens this area instead and leaves the track whole. */
+  area?: string
   guidance: string
 }

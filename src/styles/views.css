@@ -120,6 +120,9 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .band .blurb { font-size: 0.875rem; color: var(--fg-muted); }
 .cv-method { grid-column: 1 / -1; grid-row: 1; }
 .cv-tooling { grid-column: 1 / var(--tool-end); grid-row: 6; }
+/* off the chosen path: still there for reference, dimmed */
+.band.muted, .cv-gate.muted { opacity: 0.32; transition: opacity var(--dur) var(--ease); }
+.band.muted:hover, .band.muted:focus-visible, .cv-gate.muted:hover, .cv-gate.muted:focus-visible { opacity: 0.6; }
 
 /* phase brackets: the Method connector lands on the line */
 .cv-phase {
@@ -148,7 +151,6 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 }
 .cv-step:hover .dot, .cv-step:focus-visible .dot { background: var(--rs-neutral-700); }
 .cv-step:hover .lbl, .cv-step:focus-visible .lbl { color: var(--fg); }
-.cv-step.off { opacity: 0.32; }
 .cv-step[aria-current] .dot { background: var(--rs-accent-purple); color: var(--ink); }
 .cv-step[aria-current] .lbl { color: var(--fg); }
 
@@ -238,6 +240,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   .cv-gate .tile { order: -1; margin: 0 0 0 -4px; }
   .cv-aside { grid-column: 2 / 4; grid-row: var(--aside-row); justify-self: start; }
   .band .badge { display: none; }
+  .canvas.bands-low .band { justify-content: flex-end; padding: var(--s-4) 0 0; }
   /* the detail opens inside the track, under its node, across the whole canvas */
   .canvas > .cv-detail { z-index: 3; }
   .cv-detail {
