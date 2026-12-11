@@ -48,21 +48,10 @@ h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   border-left: 3px solid var(--accent); color: var(--fg); max-width: 76ch;
 }
 
-/* ---- diagram (level 0) ---- */
-.diagram { display: grid; gap: var(--s-3); }
-.dnode {
-  display: flex; align-items: center; gap: var(--s-4); text-decoration: none;
-  background: var(--bg-elevated); border-radius: var(--r-lg); padding: var(--s-5) var(--s-6);
-  transition: background var(--dur) var(--ease);
-}
-.dnode:hover { background: #2b2b2c; }
-.dnode b { display: block; font: 700 1.125rem var(--f-display); letter-spacing: -0.02em; }
-.dnode span { font-size: 0.875rem; color: var(--fg-muted); }
-.dnode.dim, .dphase.dim { opacity: 0.32; }
-
-.dphases, .phasegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-3); }
-@media (max-width: 920px) { .dphases, .phasegrid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { .dphases, .phasegrid { grid-template-columns: 1fr; } }
+/* ---- phase grid (level 1, procedure) ---- */
+.phasegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-3); }
+@media (max-width: 920px) { .phasegrid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .phasegrid { grid-template-columns: 1fr; } }
 .dphase {
   background: var(--bg-elevated); border-radius: var(--r-lg);
   padding: var(--s-4); position: relative; transition: opacity var(--dur) var(--ease);
@@ -86,20 +75,151 @@ h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
   margin-left: auto; flex: none;
 }
-.dphase a.dgate {
-  position: absolute; right: var(--s-4); bottom: calc(-1 * var(--s-3) - 14px);
-  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
-  background: var(--rs-accent-purple); color: var(--ink);
-  --sprite-fill: var(--rs-accent-purple);
-  --sprite-paper: var(--rs-accent-purple);
-  border-radius: var(--r-pill); padding: 5px 12px;
-  font: 600 0.6875rem var(--f-body); letter-spacing: 0.08em; text-transform: uppercase;
-}
-.dphase a.dgate:hover { background: #c9adff; }
-@media (max-width: 920px) { .dphase a.dgate { position: static; margin-top: var(--s-3); } }
 
-.drow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
-@media (max-width: 760px) { .drow { grid-template-columns: 1fr; } }
+/* ---- level 0: the canvas ----
+   One grid. Wide: Method above, the track across, Tooling below.
+   Narrow: the same picture turned a quarter, track top to bottom.
+   Connectors are measured from the DOM and drawn in .wires behind the nodes. */
+.hero.compact { padding: var(--s-8) 0 0; gap: var(--s-3); }
+.hero.compact h1 { font-size: clamp(2rem, 4vw, 3rem); max-width: none; }
+.hero.compact ~ h2.sh { margin-top: var(--s-8); }
+
+.vh {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+.canvas {
+  position: relative; display: grid;
+  grid-template-columns: var(--cols);
+  grid-template-rows: auto 32px auto auto 40px auto auto;
+  column-gap: var(--s-2);
+  margin-top: var(--s-6);
+}
+.canvas > :not(.wires) { position: relative; z-index: 1; }
+
+.wires { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 0; }
+.wire {
+  fill: none; stroke: var(--line-strong); stroke-width: 1.5;
+  transition: stroke var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.wire.track { stroke-width: 2; }
+.wire.leash { stroke: var(--line-strong); stroke-dasharray: 3 5; }
+.canvas.has-hot .wire { opacity: 0.18; }
+.canvas.has-hot .wire.lit { opacity: 1; stroke: var(--accent); }
+
+/* bands: Method and Tooling */
+.band {
+  display: flex; align-items: center; gap: var(--s-4); text-decoration: none;
+  background: var(--bg-elevated); border-radius: var(--r-lg);
+  padding: var(--s-3) var(--s-5) var(--s-3) var(--s-3);
+  transition: background var(--dur) var(--ease);
+}
+.band:hover, .band:focus-visible { background: var(--rs-neutral-700); }
+.band b { font: 700 1.0625rem var(--f-display); letter-spacing: -0.02em; }
+.band .blurb { font-size: 0.875rem; color: var(--fg-muted); }
+.cv-method { grid-column: 1 / -1; grid-row: 1; }
+.cv-tooling { grid-column: 1 / var(--tool-end); grid-row: 6; }
+
+/* phase brackets: the Method connector lands on the line */
+.cv-phase {
+  grid-column: var(--c); grid-row: 3;
+  border-top: 2px solid var(--line-strong); padding-top: var(--s-2); margin-bottom: var(--s-3);
+  font: 600 0.6875rem var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--fg-subtle); text-align: center;
+}
+
+/* step stations: the dot sits on the track, the label above it */
+.cv-step {
+  grid-column: var(--c); grid-row: 4;
+  display: flex; flex-direction: column-reverse; justify-content: flex-start; align-items: center;
+  gap: var(--s-2); padding: 0 2px; text-align: center; text-decoration: none;
+  transition: opacity var(--dur) var(--ease);
+}
+.cv-step .dot {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; background: var(--bg-elevated);
+  font: 600 0.6875rem var(--f-mono); color: var(--fg);
+  transition: background var(--dur) var(--ease);
+}
+.cv-step .lbl {
+  font: 500 0.8125rem/1.3 var(--f-body); color: var(--fg-muted);
+  transition: color var(--dur) var(--ease);
+}
+.cv-step:hover .dot, .cv-step:focus-visible .dot { background: var(--rs-neutral-700); }
+.cv-step:hover .lbl, .cv-step:focus-visible .lbl { color: var(--fg); }
+.cv-step.off { opacity: 0.32; }
+
+/* the gate barrier: across the track, on the seam */
+.canvas > .cv-gate { z-index: 2; }
+.cv-gate {
+  grid-column: var(--c); grid-row: 3 / 5;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  text-decoration: none;
+}
+.cv-gate .bar {
+  position: absolute; top: -8px; bottom: -20px; left: 50%; width: 6px; margin-left: -3px;
+  border-radius: 3px; background: var(--rs-accent-purple);
+}
+.cv-gate .lbl {
+  position: relative; padding: 0 4px; background: var(--bg); white-space: nowrap;
+  font: 600 0.625rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--fg-muted); transition: color var(--dur) var(--ease);
+}
+.cv-gate .tile { position: relative; margin-bottom: -4px; }
+.cv-gate:hover .lbl, .cv-gate:focus-visible .lbl { color: var(--fg); }
+
+/* Example and State hang off the end of the track */
+.cv-aside {
+  grid-column: 1 / -1; grid-row: 7; justify-self: end;
+  display: flex; gap: var(--s-2); margin-top: var(--s-6);
+}
+.chip {
+  display: inline-flex; align-items: center; gap: var(--s-2); text-decoration: none;
+  padding: 4px 12px 4px 4px; border-radius: var(--r-md); background: var(--bg-elevated);
+  font: 600 0.8125rem var(--f-body); color: var(--fg-muted);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.chip .tile { border-radius: var(--r-sm); }
+.chip:hover, .chip:focus-visible { background: var(--rs-neutral-700); color: var(--fg); }
+
+/* narrow: the same canvas, turned. Keep the width in step with VERTICAL in MapView.tsx */
+@media (max-width: 999px) {
+  .canvas {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    grid-template-rows: none;
+    column-gap: var(--s-5); row-gap: var(--s-2);
+  }
+  .band { flex-direction: column; justify-content: flex-start; gap: var(--s-3); padding: 0 0 var(--s-4); }
+  .band b { writing-mode: vertical-rl; }
+  .band .blurb {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .cv-method { grid-column: 3; grid-row: 1 / span var(--rows); }
+  .cv-tooling { grid-column: 1; grid-row: 1 / span var(--rows); }
+
+  .cv-phase {
+    grid-column: 2; grid-row: var(--r);
+    border-top: 0; border-right: 2px solid var(--line-strong);
+    margin: 0; padding: var(--s-4) var(--s-3) var(--s-1) 48px; text-align: left;
+  }
+  .cv-step {
+    grid-column: 2; grid-row: var(--r);
+    flex-direction: row; gap: var(--s-4); padding: 0; text-align: left;
+  }
+  .cv-gate {
+    grid-column: 2; grid-row: var(--r);
+    flex-direction: row; justify-content: flex-start; gap: var(--s-3); padding: var(--s-2) 0;
+  }
+  .cv-gate .bar { top: 50%; bottom: auto; left: -20px; right: -20px; width: auto; height: 6px; margin: -3px 0 0; }
+  .cv-gate .tile { order: -1; margin: 0 0 0 -4px; }
+  .cv-aside { grid-column: 2 / 4; grid-row: var(--aside-row); justify-self: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas *, .canvas .wire { transition: none !important; }
+}
 
 /* ---- step panel ---- */
 .panel { background: var(--bg-elevated); border-radius: var(--r-lg); overflow: hidden; margin-top: var(--s-6); }

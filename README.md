@@ -39,16 +39,21 @@ Vite 5 and React 18, TypeScript, no UI framework and no CSS framework. The whole
 ```
 src/
   data/        all content, typed. Editing the handbook means editing these files.
+    map.ts       the level-0 copy: headings, band blurbs, the gate seam, the short version
     areas.ts     the six areas and their level-1 copy
     steps.ts     the eleven steps
     tools.ts     tool coverage, the plug checklist, open items, the paths
     sprites.ts   the pixel sprites, generated
     types.ts
   components/  Sprite, Tile, Badge, CoverageBar, Nav
-  routes/      MapView (level 0), AreaView (level 1), StepView (level 2)
+  routes/      MapView (level 0, the canvas), AreaView (level 1), StepView (level 2)
   styles/      tokens.css, base.css, views.css
   lib/         a hash router in forty lines
 ```
+
+The map is one grid drawn as a track: Method above, Tooling below, the gate barrier on the
+seam. The connectors are SVG paths measured from the nodes, so the layout follows the data in
+`steps.ts` and `map.ts`; below 1000px the same canvas turns a quarter and runs top to bottom.
 
 **Content is data, markup is code.** Nobody should have to touch a component to correct a
 sentence or add a step. If this handbook ever gets generated from the delivery system itself,

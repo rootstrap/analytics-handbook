@@ -16,6 +16,8 @@ export interface Step {
   n: string
   slug: string
   title: string
+  /** A two- or three-word label for the node on the map. */
+  short: string
   phase: 'Plan' | 'Set Up' | 'Build' | 'Prove & Keep'
   /** Who carries the step. */
   who: string
