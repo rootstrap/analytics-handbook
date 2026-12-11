@@ -91,3 +91,14 @@ code, .mono { font-family: var(--f-mono); font-size: 0.875em; }
 
 /* --- tile: a solid accent square holding a sprite --- */
 .tile { border-radius: var(--r-md); display: grid; place-items: center; flex: none; }
+
+/* Reduced motion: every transition and animation on the site becomes instant. Nothing is
+   hidden behind motion, so nothing goes missing; the canvas has its own rule in views.css. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

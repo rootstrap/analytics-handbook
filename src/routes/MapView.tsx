@@ -13,6 +13,10 @@ import { href, type Route } from '@/lib/router'
 
 /** Below this width the track runs top to bottom. Keep in step with views.css. */
 const VERTICAL = '(max-width: 999px)'
+const REDUCED = '(prefers-reduced-motion: reduce)'
+/** The design system's one motion: --dur and --ease in tokens.css. */
+const DUR = 240
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
 const area = (id: string) => AREAS.find((a) => a.id === id)!
 const stepKey = (n: string) => `step-${n}`
@@ -72,7 +76,14 @@ function trackFor(path: PathOption, steps: Step[]) {
 }
 
 interface Box { l: number; t: number; r: number; b: number; cx: number; cy: number }
-interface Wire { id: string; kind: 'track' | 'method' | 'tool' | 'leash'; d: string; touches: string[] }
+interface Wire {
+  id: string
+  kind: 'track' | 'method' | 'tool' | 'leash'
+  d: string
+  touches: string[]
+  /** New after a rebuild of the track: fades in once. */
+  enter?: boolean
+}
 
 function useMedia(query: string) {
   const [match, setMatch] = useState(() => window.matchMedia(query).matches)
@@ -90,6 +101,17 @@ const hotOfArea = (id: string) => (id === 'gates' ? 'gate' : id)
 
 export function MapView({ route }: { route: Route }) {
   const vertical = useMedia(VERTICAL)
+  const reduced = useMedia(REDUCED)
+  // Connectors draw in once, on first paint. Later re-measures (fonts arriving, resizes)
+  // only move them: pathLength="1" keeps the dash normalised, so a move mid-draw keeps its
+  // progress, and once the class is gone there is no dash left to animate.
+  const [drawing, setDrawing] = useState(true)
+  useEffect(() => {
+    const t = window.setTimeout(() => setDrawing(false), DUR + 80)
+    return () => window.clearTimeout(t)
+  }, [])
+  const wireIds = useRef<Set<string> | null>(null)
+  const enterUntil = useRef(new Map<string, number>())
   const canvas = useRef<HTMLDivElement>(null)
   const nodes = useRef(new Map<string, HTMLElement>())
   const [wires, setWires] = useState<Wire[]>([])
@@ -139,6 +161,27 @@ export function MapView({ route }: { route: Route }) {
   const wireMuted = (w: Wire) =>
     w.kind === 'method' ? !lit('method') : w.kind === 'tool' ? !lit('tooling') : w.kind === 'leash' ? !lit(w.touches[0]) : false
   const sequence = track.sequence
+
+  // The track on screen lags the one asked for by one beat when steps have to leave: they
+  // fade out first, then the track rebuilds and any steps that arrive fade in.
+  const [shown, setShown] = useState(track)
+  const [leaving, setLeaving] = useState<Set<string> | null>(null)
+  const entering = useRef(new Set<string>())
+  useEffect(() => {
+    if (track === shown) return
+    const next = new Set(track.sequence.map((s) => s.n))
+    const prev = new Set(shown.sequence.map((s) => s.n))
+    const rebuild = () => {
+      entering.current = reduced ? new Set() : new Set([...next].filter((n) => !prev.has(n)))
+      setLeaving(null)
+      setShown(track)
+    }
+    const out = [...prev].filter((n) => !next.has(n))
+    if (reduced || !out.length) return rebuild()
+    setLeaving(new Set(out))
+    const t = window.setTimeout(rebuild, DUR)
+    return () => window.clearTimeout(t)
+  }, [track, shown, reduced])
   const stepIndex = currentStep ? sequence.indexOf(currentStep) : -1
   const routeKey = href(route)
   /** Links on the canvas keep the path while one is chosen. */
@@ -151,12 +194,12 @@ export function MapView({ route }: { route: Route }) {
   const anchorCell =
     open.name === 'map'
       ? undefined
-      : track.cells.find(
+      : shown.cells.find(
           (c) => (c.kind === 'step' && currentStep === c.step) || (c.kind === 'gate' && currentHot === 'gate'),
         )
   const anchorRow = anchorCell ? anchorCell.row : null
   const rowOf = (r: number) => (anchorRow !== null && r > anchorRow ? r + 1 : r)
-  const rows = track.rows + (anchorRow !== null ? 1 : 0)
+  const rows = shown.rows + (anchorRow !== null ? 1 : 0)
   const detailRow = anchorRow !== null ? anchorRow + 1 : rows + 2
   // Narrow, the open detail cuts the side bands in two; their labels go in the longer piece.
   const bandsLow = anchorRow !== null && rows - anchorRow > anchorRow
@@ -169,7 +212,7 @@ export function MapView({ route }: { route: Route }) {
     [],
   )
 
-  const measure = useCallback(() => {
+  const measure: () => void = useCallback(() => {
     const root = canvas.current
     if (!root) return
     const R = root.getBoundingClientRect()
@@ -179,12 +222,12 @@ export function MapView({ route }: { route: Route }) {
       const t = r.top - R.top
       return { l, t, r: l + r.width, b: t + r.height, cx: l + r.width / 2, cy: t + r.height / 2 }
     }
-    const seq = track.sequence
+    const seq = shown.sequence
     const out: Wire[] = []
 
     // Method drops into every phase on the track.
     const m = box('method')
-    for (const c of track.cells) {
+    for (const c of shown.cells) {
       if (c.kind !== 'phase') continue
       const p = box(phaseKey(c.phase))
       out.push({
@@ -234,13 +277,23 @@ export function MapView({ route }: { route: Route }) {
       })
     }
 
+    // Wires that a rebuild brings in fade in; the first paint draws instead.
+    const now = performance.now()
+    const before = wireIds.current
+    for (const w of out) {
+      if (before && !before.has(w.id) && !window.matchMedia(REDUCED).matches) enterUntil.current.set(w.id, now + DUR)
+      w.enter = (enterUntil.current.get(w.id) ?? 0) > now
+    }
+    wireIds.current = new Set(out.map((w) => w.id))
     setWires(out)
+    // Once their fade is over, arriving wires drop the class.
+    if (out.some((w) => w.enter)) window.setTimeout(measure, DUR + 20)
     setSize({ w: R.width, h: R.height })
     const sticks = !vertical && R.height <= window.innerHeight * 0.4
     stickRef.current = sticks
     setStick(sticks)
     document.documentElement.style.setProperty('--stick-h', sticks ? `${Math.round(R.height)}px` : '0px')
-  }, [vertical, track])
+  }, [vertical, shown])
 
   useLayoutEffect(() => {
     measure()
@@ -279,6 +332,45 @@ export function MapView({ route }: { route: Route }) {
     detail.current.scrollIntoView({ block: stickRef.current ? 'start' : 'nearest', behavior: reduced ? 'auto' : 'smooth' })
     // Runs once per route on purpose: everything else it reads follows from the route.
   }, [routeKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // When the open node changes, the detail cross-fades and shifts 8px: along the track when
+  // moving between steps (forward from the right, back from the left), up otherwise. The
+  // outgoing content is a clone of the last one shown, inert and without ids.
+  const detailBody = useRef<HTMLDivElement>(null)
+  const lastBody = useRef<{ key: string; order: number; node: HTMLElement } | null>(null)
+  const detailKey = open.name === 'map' ? null : currentHot ?? routeKey
+  useLayoutEffect(() => {
+    const body = detailBody.current
+    if (!body || !detailKey) {
+      lastBody.current = null
+      return
+    }
+    const order = currentStep ? STEPS.indexOf(currentStep) : -1
+    const prev = lastBody.current
+    if (prev?.key !== detailKey && !window.matchMedia(REDUCED).matches) {
+      const dx = prev && prev.order >= 0 && order >= 0 ? Math.sign(order - prev.order) * 8 : 0
+      const from = dx ? `translateX(${dx}px)` : 'translateY(8px)'
+      body.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], { duration: DUR, easing: EASE })
+      if (prev) {
+        const ghost = prev.node
+        ghost.classList.add('dghost')
+        ghost.style.top = `${body.offsetTop}px`
+        body.parentElement!.appendChild(ghost)
+        const to = dx ? `translateX(${-dx}px)` : 'translateY(-8px)'
+        ghost
+          .animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: to }], { duration: DUR, easing: EASE, fill: 'forwards' })
+          .finished.finally(() => ghost.remove())
+      }
+    }
+    if (prev?.key !== detailKey) {
+      const clone = body.cloneNode(true) as HTMLElement
+      clone.removeAttribute('class')
+      clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
+      clone.setAttribute('aria-hidden', 'true')
+      clone.inert = true
+      lastBody.current = { key: detailKey, order, node: clone }
+    }
+  }, [detailKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The keyboard hint is earned: it appears once someone has pressed Tab or an arrow.
   const [keyboard, setKeyboard] = useState(false)
@@ -329,9 +421,9 @@ export function MapView({ route }: { route: Route }) {
     setHot((target as HTMLElement | null)?.closest<HTMLElement>('[data-hot]')?.dataset.hot ?? null)
 
   const canvasStyle = {
-    '--cols': track.template,
+    '--cols': shown.template,
     '--rows': rows,
-    '--tool-end': track.toolEnd ?? -1,
+    '--tool-end': shown.toolEnd ?? -1,
     '--aside-row': rows + 1,
   } as CSSProperties
 
@@ -351,18 +443,20 @@ export function MapView({ route }: { route: Route }) {
         style={{ '--r': detailRow } as CSSProperties}
       >
         {keyboard && <p className="keys">{MAP.detail.keys}</p>}
-        {currentStep ? (
-          <StepDetail
-            step={currentStep}
-            sequence={sequence}
-            link={(s) => link({ name: 'step', slug: s.slug })}
-            close={closeHref}
-          />
-        ) : currentArea ? (
-          <AreaDetail area={currentArea} close={closeHref} />
-        ) : (
-          <p className="lede" id="detail-title">{MAP.detail.notFound}</p>
-        )}
+        <div className="dbody" ref={detailBody}>
+          {currentStep ? (
+            <StepDetail
+              step={currentStep}
+              sequence={sequence}
+              link={(s) => link({ name: 'step', slug: s.slug })}
+              close={closeHref}
+            />
+          ) : currentArea ? (
+            <AreaDetail area={currentArea} close={closeHref} />
+          ) : (
+            <p className="lede" id="detail-title">{MAP.detail.notFound}</p>
+          )}
+        </div>
       </section>
     )
 
@@ -400,7 +494,9 @@ export function MapView({ route }: { route: Route }) {
     return (
       <a
         key={s.n}
-        className="cv-step"
+        className={`cv-step${leaving?.has(s.n) ? ' leaving' : ''}${entering.current.has(s.n) ? ' entering' : ''}`}
+        aria-hidden={leaving?.has(s.n) || undefined}
+        tabIndex={leaving?.has(s.n) ? -1 : undefined}
         href={link({ name: 'step', slug: s.slug })}
         data-hot={stepKey(s.n)}
         aria-current={currentStep === s ? 'step' : undefined}
@@ -437,13 +533,21 @@ export function MapView({ route }: { route: Route }) {
           onFocus={(e) => pick(e.target)}
           onBlur={() => setHot(null)}
         >
-          <svg className="wires" width={size.w} height={size.h} aria-hidden="true">
+          <svg className={`wires${drawing ? ' drawing' : ''}`} width={size.w} height={size.h} aria-hidden="true">
             {wires.map((w) => (
               <path
                 key={w.id}
                 data-w={w.id}
                 d={w.d}
-                className={`wire ${w.kind}${hot && w.touches.includes(hot) ? ' lit' : ''}${wireMuted(w) ? ' muted' : ''}`}
+                pathLength={w.kind === 'leash' ? undefined : 1}
+                className={[
+                  'wire',
+                  w.kind,
+                  hot && w.touches.includes(hot) ? 'lit' : '',
+                  wireMuted(w) ? 'muted' : '',
+                  leaving && w.touches.some((t) => leaving.has(t.slice(5))) ? 'leaving' : '',
+                  w.enter ? 'enter' : '',
+                ].filter(Boolean).join(' ')}
               />
             ))}
           </svg>
@@ -455,7 +559,7 @@ export function MapView({ route }: { route: Route }) {
             {here('method') && <Badge tone="purple">{MAP.detail.here}</Badge>}
           </a>
 
-          {track.cells.map((c) => {
+          {shown.cells.map((c) => {
             const cell = renderCell(c)
             return vertical && c === anchorCell && detailEl ? [cell, detailEl] : cell
           })}

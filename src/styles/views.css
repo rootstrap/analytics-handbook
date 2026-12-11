@@ -121,9 +121,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .cv-method { grid-column: 1 / -1; grid-row: 1; }
 .cv-tooling { grid-column: 1 / var(--tool-end); grid-row: 6; }
 /* off the chosen path: still there for reference, dimmed */
-.band.muted, .cv-gate.muted, .chip.muted { opacity: 0.32; transition: opacity var(--dur) var(--ease); }
-.band.muted:hover, .band.muted:focus-visible, .cv-gate.muted:hover, .cv-gate.muted:focus-visible,
-.chip.muted:hover, .chip.muted:focus-visible { opacity: 0.6; }
+.band.muted, .cv-gate.muted, .chip.muted { opacity: 0.32; }
 .wire.muted { opacity: 0.32; }
 
 /* phase brackets: the Method connector lands on the line */
@@ -173,7 +171,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   color: var(--fg-muted); transition: color var(--dur) var(--ease);
 }
 .cv-gate .tile { position: relative; margin-bottom: -4px; }
-.cv-gate:hover .lbl, .cv-gate:focus-visible .lbl { color: var(--fg); }
+.cv-gate:hover .lbl, .cv-gate:focus-visible .lbl { background: var(--rs-neutral-700); color: var(--fg); }
 
 /* Example and State hang off the end of the track */
 .cv-aside {
@@ -201,7 +199,9 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 
 /* levels 1 and 2, open on the canvas under the track */
 .canvas, .cv-step, .cv-gate, .cv-detail { scroll-margin-top: var(--s-4); }
-.cv-detail { margin-top: var(--s-10); }
+.cv-detail { position: relative; margin-top: var(--s-10); }
+/* the outgoing detail while the new one fades in over it */
+.dghost { position: absolute; left: 0; right: 0; pointer-events: none; }
 .cv-detail .keys { font: 500 0.75rem var(--f-body); color: var(--fg-subtle); margin-bottom: var(--s-4); }
 .dhead { display: grid; gap: var(--s-4); }
 .dhead .meta { display: flex; gap: var(--s-2); flex-wrap: wrap; }
@@ -262,8 +262,25 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   .canvas.stick { position: sticky; top: 0; z-index: 5; }
 }
 
+/* ---- motion: 240ms, the one ease, nothing bounces, nothing moves the page by itself ----
+   Connectors draw in once on first paint (pathLength="1" makes the dash the whole wire).
+   When a path rebuilds the track, leaving steps and their wires fade out, then arriving ones
+   fade in. Under reduced motion none of this runs and everything is simply there. */
+.cv-step.leaving, .wire.leaving { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .wires.drawing .wire:not(.leash) {
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: wire-draw var(--dur) var(--ease) forwards;
+  }
+  .wires.drawing .wire.leash, .wire.enter { animation: wire-in var(--dur) var(--ease) both; }
+  .cv-step.entering { animation: node-in var(--dur) var(--ease) both; }
+}
+@keyframes wire-draw { to { stroke-dashoffset: 0; } }
+@keyframes wire-in { from { opacity: 0; } }
+@keyframes node-in { from { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .canvas *, .canvas .wire { transition: none !important; }
+  .canvas *, .canvas .wire { transition: none !important; animation: none !important; }
 }
 
 /* ---- step panel ---- */

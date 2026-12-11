@@ -74,6 +74,11 @@ Built on the Rootstrap Design System: dark by default on `#191a1b`, cards on `#2
 border and no shadow, one chartreuse accent at `#f6ff7a`, Poppins for headings in Title Case,
 Inter for body. Tokens live in `src/styles/tokens.css` with their source names.
 
+Motion follows the source system: 240ms on `cubic-bezier(0.22, 1, 0.36, 1)`, nothing bounces,
+nothing moves the page by itself. Connectors draw in once, the detail cross-fades with an 8px
+shift, steps leaving a rebuilt track fade out, and hover is a background step. Under
+`prefers-reduced-motion: reduce` all of it is instant and nothing is missing.
+
 ### Where we deviate, and why
 
 Two deliberate departures, written down so they are choices rather than drift:
