@@ -10,10 +10,12 @@ interface Props {
   /** The track as it stands: every step, or only the steps of the chosen path. */
   sequence: readonly Step[]
   link: (s: Step) => string
+  /** Where closing goes: the map, or the chosen path with nothing open. */
+  close: string
 }
 
 /** Level 2, opened in place under the track. The track itself shows where this step sits. */
-export function StepDetail({ step, sequence, link }: Props) {
+export function StepDetail({ step, sequence, link, close }: Props) {
   const i = sequence.indexOf(step)
   const prev = sequence[i - 1]
   const next = sequence[i + 1]
@@ -51,7 +53,7 @@ export function StepDetail({ step, sequence, link }: Props) {
       <nav className="next">
         {prev && <a href={link(prev)}><em>← {D.stepLink(prev.n)}</em><b>{prev.title}</b></a>}
         {next && <a href={link(next)}><em>{D.stepLink(next.n)} →</em><b>{next.title}</b></a>}
-        <a href="#/"><em>{D.close}</em><b>{D.closeTarget}</b></a>
+        <a href={close}><em>{D.close}</em><b>{D.closeTarget}</b></a>
       </nav>
     </>
   )

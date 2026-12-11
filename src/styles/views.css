@@ -199,7 +199,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 
 /* levels 1 and 2, open on the canvas under the track */
 .canvas, .cv-step, .cv-gate, .cv-detail { scroll-margin-top: var(--s-4); }
-.cv-detail { grid-column: 1 / -1; grid-row: 8; margin-top: var(--s-10); }
+.cv-detail { margin-top: var(--s-10); }
 .cv-detail .keys { font: 500 0.75rem var(--f-body); color: var(--fg-subtle); margin-bottom: var(--s-4); }
 .dhead { display: grid; gap: var(--s-4); }
 .dhead .meta { display: flex; gap: var(--s-2); flex-wrap: wrap; }
@@ -246,6 +246,17 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   .cv-detail {
     grid-column: 1 / -1; grid-row: var(--r);
     margin: var(--s-2) 0; padding: var(--s-4) 0 var(--s-6); background: var(--bg);
+  }
+}
+
+/* wide: the track sticks to the top and the detail scrolls under it, so the track never
+   leaves the screen. Focus and scrollIntoView stop below it through html's scroll padding,
+   whose height MapView keeps in --stick-h. Narrow: nothing is sticky. */
+@media (min-width: 1000px) {
+  html { scroll-padding-top: calc(var(--stick-h, 0px) + var(--s-4)); }
+  .canvas {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg); padding-block: var(--s-4);
   }
 }
 

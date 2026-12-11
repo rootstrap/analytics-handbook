@@ -10,7 +10,7 @@ import { CoverageBar } from './CoverageBar'
 const D = MAP.detail
 
 /** Level 1, opened in place on the canvas with its longer content. */
-export function AreaDetail({ area }: { area: Area }) {
+export function AreaDetail({ area, close }: { area: Area; close: string }) {
   return (
     <>
       <header className="dhead">
@@ -107,7 +107,7 @@ export function AreaDetail({ area }: { area: Area }) {
       )}
 
       <nav className="next">
-        <a href="#/"><em>{D.close}</em><b>{D.closeTarget}</b></a>
+        <a href={close}><em>{D.close}</em><b>{D.closeTarget}</b></a>
       </nav>
     </>
   )

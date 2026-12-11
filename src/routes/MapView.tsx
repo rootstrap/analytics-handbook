@@ -102,12 +102,23 @@ export function MapView({ route }: { route: Route }) {
 
   // The path, from the URL. A path with steps rebuilds the track to them; a path without
   // steps opens its area and leaves the track whole.
-  const path = PATHS.find((p) => p.id === route.path)
-  const pathSteps = path && path.steps.length ? STEPS.filter((s) => path.steps.includes(s.n)) : null
+  const named = PATHS.find((p) => p.id === route.path)
+  const namedSteps = named && named.steps.length ? STEPS.filter((s) => named.steps.includes(s.n)) : null
+  // A link to a step that is not on its path drops the path: the step shows on the whole
+  // track, and the URL is corrected so no path button stays pressed over a full track.
+  const linkedStep = route.name === 'step' ? STEPS.find((s) => s.slug === route.slug) : undefined
+  const offPath = !!namedSteps && !!linkedStep && !namedSteps.includes(linkedStep)
+  const path = offPath ? undefined : named
+  const pathSteps = offPath ? null : namedSteps
+  const strayPath = !!route.path && !path
+  useEffect(() => {
+    if (strayPath) window.location.replace(href({ ...route, path: undefined }))
+  }, [strayPath, route])
 
-  // What is open. A path entered on its own (#/path/verifying) opens at its start.
+  // What is open. A path entered on its own (#/path/verifying) opens at its start;
+  // #/path/verifying/track is the rebuilt track with nothing open.
   const open: Route =
-    route.name !== 'map' || !path
+    route.name !== 'map' || !path || route.closed
       ? route
       : pathSteps
         ? { name: 'step', slug: pathSteps[0].slug, path: path.id }
@@ -118,14 +129,14 @@ export function MapView({ route }: { route: Route }) {
   const currentArea = open.name === 'area' ? AREAS.find((a) => a.id === open.id) : undefined
   const currentHot = currentStep ? stepKey(currentStep.n) : currentArea ? hotOfArea(currentArea.id) : null
 
-  // A step that is not on the path (an old link, say) shows on the whole track.
-  const rebuilt = !!path && !!pathSteps && (!currentStep || pathSteps.includes(currentStep))
-  const track = rebuilt ? trackFor(path!, pathSteps!) : FULL
+  const track = path && pathSteps ? trackFor(path, pathSteps) : FULL
   const sequence = track.sequence
   const stepIndex = currentStep ? sequence.indexOf(currentStep) : -1
   const routeKey = href(route)
   /** Links on the canvas keep the path while one is chosen. */
   const link = (r: Route) => href({ ...r, path: path?.id })
+  /** Closing the detail keeps the path; closing again (from the track) leaves it. */
+  const closeHref = path ? href({ name: 'map', closed: true, path: path.id }) : '#/'
 
   // Narrow: the detail opens inside the track, right under its node, and later rows move down.
   // Wide: it opens under the whole track. Areas without a node on the track open at the end.
@@ -217,6 +228,7 @@ export function MapView({ route }: { route: Route }) {
 
     setWires(out)
     setSize({ w: R.width, h: R.height })
+    document.documentElement.style.setProperty('--stick-h', `${Math.round(R.height)}px`)
   }, [vertical, track])
 
   useLayoutEffect(() => {
@@ -239,7 +251,10 @@ export function MapView({ route }: { route: Route }) {
   }, [measure])
 
   // Opening, moving or closing the detail can move nodes without resizing any of them.
-  // Then bring the detail into view only as far as it needs to come.
+  // Then bring the detail into view. Wide, the track is sticky, so the detail goes to its top,
+  // just under the track (html's scroll-padding is the track's height): that is what a click
+  // at the top of the page needs, and what moving on from deep inside a long detail needs.
+  // Narrow, nothing is sticky and the detail comes only as far as it needs to.
   useLayoutEffect(() => {
     measure()
     const key = pendingFocus.current
@@ -247,7 +262,7 @@ export function MapView({ route }: { route: Route }) {
     if (key) canvas.current?.querySelector<HTMLElement>(`[data-hot="${key}"]`)?.focus({ preventScroll: true })
     if (open.name === 'map' || !detail.current) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    detail.current.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+    detail.current.scrollIntoView({ block: vertical ? 'nearest' : 'start', behavior: reduced ? 'auto' : 'smooth' })
     // Runs once per route on purpose: everything else it reads follows from the route.
   }, [routeKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -268,7 +283,8 @@ export function MapView({ route }: { route: Route }) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
       if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return
       if (e.key === 'Escape') {
-        if (open.name !== 'map' || path) window.location.hash = '#/'
+        if (open.name !== 'map') window.location.hash = closeHref
+        else if (path) window.location.hash = '#/'
         return
       }
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
@@ -322,9 +338,14 @@ export function MapView({ route }: { route: Route }) {
       >
         {keyboard && <p className="keys">{MAP.detail.keys}</p>}
         {currentStep ? (
-          <StepDetail step={currentStep} sequence={sequence} link={(s) => link({ name: 'step', slug: s.slug })} />
+          <StepDetail
+            step={currentStep}
+            sequence={sequence}
+            link={(s) => link({ name: 'step', slug: s.slug })}
+            close={closeHref}
+          />
         ) : currentArea ? (
-          <AreaDetail area={currentArea} />
+          <AreaDetail area={currentArea} close={closeHref} />
         ) : (
           <p className="lede" id="detail-title">{MAP.detail.notFound}</p>
         )}
@@ -392,63 +413,65 @@ export function MapView({ route }: { route: Route }) {
       <h2 className="sh">{MAP.mapHeading}</h2>
       <p className="hint">{MAP.hint}</p>
 
-      <div
-        ref={canvas}
-        className={`canvas${hot ? ' has-hot' : ''}${currentArea?.id === 'procedure' ? ' on-procedure' : ''}${bandsLow ? ' bands-low' : ''}`}
-        style={canvasStyle}
-        onPointerOver={(e) => pick(e.target)}
-        onPointerLeave={() => setHot(null)}
-        onFocus={(e) => pick(e.target)}
-        onBlur={() => setHot(null)}
-      >
-        <svg className="wires" width={size.w} height={size.h} aria-hidden="true">
-          {wires.map((w) => (
-            <path
-              key={w.id}
-              data-w={w.id}
-              d={w.d}
-              className={`wire ${w.kind}${hot && w.touches.includes(hot) ? ' lit' : ''}`}
-            />
-          ))}
-        </svg>
-
-        <a ref={reg('method')} className="band cv-method" href={link({ name: 'area', id: method.id })} data-hot="method" aria-current={here('method')}>
-          <Tile icon={method.icon} accent={method.accent} size={40} />
-          <b>{method.title}</b>
-          <span className="blurb">{MAP.method.blurb}</span>
-          {here('method') && <Badge tone="purple">{MAP.detail.here}</Badge>}
-        </a>
-
-        {track.cells.map((c) => {
-          const cell = renderCell(c)
-          return vertical && c === anchorCell && detailEl ? [cell, detailEl] : cell
-        })}
-
-        <a
-          ref={reg('tooling')}
-          className={`band cv-tooling${track.toolEnd === null ? ' muted' : ''}`}
-          href={link({ name: 'area', id: tooling.id })}
-          data-hot="tooling"
-          aria-current={here('tooling')}
+      <div className="stage">
+        <div
+          ref={canvas}
+          className={`canvas${hot ? ' has-hot' : ''}${currentArea?.id === 'procedure' ? ' on-procedure' : ''}${bandsLow ? ' bands-low' : ''}`}
+          style={canvasStyle}
+          onPointerOver={(e) => pick(e.target)}
+          onPointerLeave={() => setHot(null)}
+          onFocus={(e) => pick(e.target)}
+          onBlur={() => setHot(null)}
         >
-          <Tile icon={tooling.icon} accent={tooling.accent} size={40} />
-          <b>{tooling.title}</b>
-          <span className="blurb">{MAP.tooling.blurb}</span>
-          {here('tooling') && <Badge tone="purple">{MAP.detail.here}</Badge>}
-        </a>
+          <svg className="wires" width={size.w} height={size.h} aria-hidden="true">
+            {wires.map((w) => (
+              <path
+                key={w.id}
+                data-w={w.id}
+                d={w.d}
+                className={`wire ${w.kind}${hot && w.touches.includes(hot) ? ' lit' : ''}`}
+              />
+            ))}
+          </svg>
 
-        <div className="cv-aside">
-          {ASIDE.map((id) => {
-            const a = area(id)
-            return (
-              <a key={id} ref={reg(id)} className="chip" href={link({ name: 'area', id: a.id })} data-hot={id} title={a.blurb} aria-current={here(id)}>
-                <Tile icon={a.icon} accent={a.accent} size={27} />
-                <span>{a.title}</span>
-                <span className="vh">: {a.blurb}</span>
-                {here(id) && <Badge tone="purple">{MAP.detail.here}</Badge>}
-              </a>
-            )
+          <a ref={reg('method')} className="band cv-method" href={link({ name: 'area', id: method.id })} data-hot="method" aria-current={here('method')}>
+            <Tile icon={method.icon} accent={method.accent} size={40} />
+            <b>{method.title}</b>
+            <span className="blurb">{MAP.method.blurb}</span>
+            {here('method') && <Badge tone="purple">{MAP.detail.here}</Badge>}
+          </a>
+
+          {track.cells.map((c) => {
+            const cell = renderCell(c)
+            return vertical && c === anchorCell && detailEl ? [cell, detailEl] : cell
           })}
+
+          <a
+            ref={reg('tooling')}
+            className={`band cv-tooling${track.toolEnd === null ? ' muted' : ''}`}
+            href={link({ name: 'area', id: tooling.id })}
+            data-hot="tooling"
+            aria-current={here('tooling')}
+          >
+            <Tile icon={tooling.icon} accent={tooling.accent} size={40} />
+            <b>{tooling.title}</b>
+            <span className="blurb">{MAP.tooling.blurb}</span>
+            {here('tooling') && <Badge tone="purple">{MAP.detail.here}</Badge>}
+          </a>
+
+          <div className="cv-aside">
+            {ASIDE.map((id) => {
+              const a = area(id)
+              return (
+                <a key={id} ref={reg(id)} className="chip" href={link({ name: 'area', id: a.id })} data-hot={id} title={a.blurb} aria-current={here(id)}>
+                  <Tile icon={a.icon} accent={a.accent} size={27} />
+                  <span>{a.title}</span>
+                  <span className="vh">: {a.blurb}</span>
+                  {here(id) && <Badge tone="purple">{MAP.detail.here}</Badge>}
+                </a>
+              )
+            })}
+          </div>
         </div>
 
         {!(vertical && anchorCell) && detailEl}
