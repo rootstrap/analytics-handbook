@@ -252,14 +252,14 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 }
 
 /* wide: the track sticks to the top and the detail scrolls under it, so the track never
-   leaves the screen. Focus and scrollIntoView stop below it through html's scroll padding,
-   whose height MapView keeps in --stick-h. Narrow: nothing is sticky. */
+   leaves the screen, as long as it takes at most 40% of the viewport (MapView measures it and
+   sets .stick). Focus and scrollIntoView stop below it through html's scroll padding, whose
+   height MapView keeps in --stick-h (0 when not sticky). The padding is there either way, so
+   sticking never changes the height it was measured at. Narrow: nothing is sticky. */
 @media (min-width: 1000px) {
   html { scroll-padding-top: calc(var(--stick-h, 0px) + var(--s-4)); }
-  .canvas {
-    position: sticky; top: 0; z-index: 5;
-    background: var(--bg); padding-block: var(--s-4);
-  }
+  .canvas { background: var(--bg); padding-block: var(--s-4); }
+  .canvas.stick { position: sticky; top: 0; z-index: 5; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -51,8 +51,8 @@ export interface PathOption {
   /** Step numbers this path cares about. Choosing the path rebuilds the track to these. */
   steps: string[]
   /**
-   * Area ids this path also needs. They stay lit on the canvas while the others dim.
-   * A path with no steps opens the first of them and leaves the track whole.
+   * Area ids this path also needs. On a path with steps they stay lit while the others dim.
+   * A path with no steps opens the first of them, leaves the track whole and dims nothing.
    */
   areas: string[]
   guidance: string

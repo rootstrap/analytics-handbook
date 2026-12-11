@@ -94,6 +94,9 @@ export function MapView({ route }: { route: Route }) {
   const nodes = useRef(new Map<string, HTMLElement>())
   const [wires, setWires] = useState<Wire[]>([])
   const [size, setSize] = useState({ w: 0, h: 0 })
+  // Wide, the track sticks to the top, but only while it takes at most 40% of the viewport.
+  const [stick, setStick] = useState(false)
+  const stickRef = useRef(false)
   const [hot, setHot] = useState<string | null>(null)
   const detail = useRef<HTMLElement>(null)
   const pendingFocus = useRef<string | null>(null)
@@ -128,8 +131,11 @@ export function MapView({ route }: { route: Route }) {
   const currentHot = currentStep ? stepKey(currentStep.n) : currentArea ? hotOfArea(currentArea.id) : null
 
   const track = path && pathSteps ? trackFor(path, pathSteps) : FULL
-  /** With a path chosen, its areas stay lit and the others dim; without one, all are lit. */
-  const lit = (areaId: string) => !path || path.areas.includes(areaId)
+  /**
+   * A path that rebuilds the track also lights its areas and dims the rest. A path with no
+   * steps is a recommendation, not a filter: everything stays lit.
+   */
+  const lit = (areaId: string) => !path || !pathSteps || path.areas.includes(areaId)
   const wireMuted = (w: Wire) =>
     w.kind === 'method' ? !lit('method') : w.kind === 'tool' ? !lit('tooling') : w.kind === 'leash' ? !lit(w.touches[0]) : false
   const sequence = track.sequence
@@ -230,7 +236,10 @@ export function MapView({ route }: { route: Route }) {
 
     setWires(out)
     setSize({ w: R.width, h: R.height })
-    document.documentElement.style.setProperty('--stick-h', `${Math.round(R.height)}px`)
+    const sticks = !vertical && R.height <= window.innerHeight * 0.4
+    stickRef.current = sticks
+    setStick(sticks)
+    document.documentElement.style.setProperty('--stick-h', sticks ? `${Math.round(R.height)}px` : '0px')
   }, [vertical, track])
 
   useLayoutEffect(() => {
@@ -240,6 +249,8 @@ export function MapView({ route }: { route: Route }) {
     // web fonts arriving after first paint and re-wrapping the labels.
     const ro = new ResizeObserver(measure)
     if (canvas.current) ro.observe(canvas.current)
+    // The 40% rule also moves with the viewport's height, which the observer cannot see.
+    window.addEventListener('resize', measure)
     nodes.current.forEach((el) => ro.observe(el))
     let alive = true
     const onFonts = () => alive && measure()
@@ -248,6 +259,7 @@ export function MapView({ route }: { route: Route }) {
     return () => {
       alive = false
       ro.disconnect()
+      window.removeEventListener('resize', measure)
       document.fonts?.removeEventListener('loadingdone', onFonts)
     }
   }, [measure])
@@ -264,7 +276,7 @@ export function MapView({ route }: { route: Route }) {
     if (key) canvas.current?.querySelector<HTMLElement>(`[data-hot="${key}"]`)?.focus({ preventScroll: true })
     if (open.name === 'map' || !detail.current) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    detail.current.scrollIntoView({ block: vertical ? 'nearest' : 'start', behavior: reduced ? 'auto' : 'smooth' })
+    detail.current.scrollIntoView({ block: stickRef.current ? 'start' : 'nearest', behavior: reduced ? 'auto' : 'smooth' })
     // Runs once per route on purpose: everything else it reads follows from the route.
   }, [routeKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -418,7 +430,7 @@ export function MapView({ route }: { route: Route }) {
       <div className="stage">
         <div
           ref={canvas}
-          className={`canvas${hot ? ' has-hot' : ''}${currentArea?.id === 'procedure' ? ' on-procedure' : ''}${bandsLow ? ' bands-low' : ''}`}
+          className={`canvas${hot ? ' has-hot' : ''}${currentArea?.id === 'procedure' ? ' on-procedure' : ''}${bandsLow ? ' bands-low' : ''}${stick ? ' stick' : ''}`}
           style={canvasStyle}
           onPointerOver={(e) => pick(e.target)}
           onPointerLeave={() => setHot(null)}
