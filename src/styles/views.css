@@ -199,7 +199,6 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .canvas, .cv-step, .cv-gate, .cv-detail { scroll-margin-top: var(--s-4); }
 .cv-detail { grid-column: 1 / -1; grid-row: 8; margin-top: var(--s-10); }
 .cv-detail .keys { font: 500 0.75rem var(--f-body); color: var(--fg-subtle); margin-bottom: var(--s-4); }
-@media (hover: none) { .cv-detail .keys { display: none; } }
 .dhead { display: grid; gap: var(--s-4); }
 .dhead .meta { display: flex; gap: var(--s-2); flex-wrap: wrap; }
 .dtitle { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }

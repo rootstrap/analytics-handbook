@@ -197,25 +197,28 @@ export function MapView({ route }: { route: Route }) {
   }, [measure])
 
   // Opening, moving or closing the detail can move nodes without resizing any of them.
-  // Then keep the open node and its detail in view, the track included where it fits.
+  // Then bring the detail into view only as far as it needs to come.
   useLayoutEffect(() => {
     measure()
     const key = pendingFocus.current
     pendingFocus.current = null
     if (key) canvas.current?.querySelector<HTMLElement>(`[data-hot="${key}"]`)?.focus({ preventScroll: true })
-    const c = canvas.current
-    const d = detail.current
-    if (route.name === 'map' || !c || !d) return
-    const below = d.getBoundingClientRect().top > window.innerHeight - 160
-    if (vertical) {
-      const node = anchorRow !== null ? c.querySelector<HTMLElement>(`[data-hot="${currentHot}"]`) : d
-      if (node && (below || node.getBoundingClientRect().top < 0)) node.scrollIntoView({ block: 'start' })
-    } else {
-      const top = c.getBoundingClientRect().top
-      if (below || top < 0) window.scrollTo({ top: window.scrollY + top - 16 })
-    }
+    if (route.name === 'map' || !detail.current) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    detail.current.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
     // Runs once per route on purpose: everything else it reads follows from the route.
   }, [routeKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The keyboard hint is earned: it appears once someone has pressed Tab or an arrow.
+  const [keyboard, setKeyboard] = useState(false)
+  useEffect(() => {
+    if (keyboard) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Tab' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') setKeyboard(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [keyboard])
 
   // Left and right move along the track; Escape closes the detail.
   useEffect(() => {
@@ -262,7 +265,7 @@ export function MapView({ route }: { route: Route }) {
         aria-labelledby="detail-title"
         style={{ '--r': detailRow } as CSSProperties}
       >
-        <p className="keys">{MAP.detail.keys}</p>
+        {keyboard && <p className="keys">{MAP.detail.keys}</p>}
         {currentStep ? (
           <StepDetail step={currentStep} />
         ) : currentArea ? (
