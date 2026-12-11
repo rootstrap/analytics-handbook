@@ -1,6 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 
-html { color-scheme: dark; }
+html { color-scheme: dark; scroll-padding-top: var(--nav-h); }
 
 body {
   margin: 0;
@@ -44,20 +44,42 @@ code, .mono { font-family: var(--f-mono); font-size: 0.875em; }
 
 /* --- nav --- */
 .nav {
-  background: var(--bg);
+  position: sticky; top: 0; z-index: 10; background: var(--bg);
   display: flex; align-items: center; gap: var(--s-4);
-  height: 80px; border-bottom: 1px solid var(--line);
+  height: var(--nav-h); border-bottom: 1px solid var(--line);
   max-width: var(--page-max); margin: 0 auto; padding: 0 var(--page-pad);
 }
 .nav .brand { font: 700 1.0625rem var(--f-display); letter-spacing: -0.02em; text-decoration: none; }
 .nav .brand i { color: var(--accent); font-style: normal; }
+.nav .brand { flex: none; }
 .nav .spacer { flex: 1; }
+/* where you are: the open node, then the path chip */
+.where {
+  display: flex; align-items: center; gap: var(--s-3); min-width: 0;
+  margin-left: var(--s-4); font: 500 0.875rem var(--f-body); color: var(--fg);
+}
+.wnode { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.wnode .tile { border-radius: var(--r-xs); flex: none; }
+.wdot {
+  flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--rs-accent-purple); color: var(--ink); font: 600 0.625rem var(--f-mono);
+}
+.wname, .wpath { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.wpath {
+  flex: 0 1 auto; padding: 4px 10px; border-radius: var(--r-sm);
+  background: var(--bg-elevated); color: var(--fg-muted); font: 600 0.8125rem var(--f-body);
+}
 .nav a.link {
   font: 500 0.9375rem var(--f-body); color: var(--fg-muted);
   text-decoration: none; transition: color var(--dur) var(--ease);
 }
 .nav a.link:hover, .nav a.link[aria-current="page"] { color: var(--fg); }
 @media (max-width: 760px) { .nav .link { display: none; } }
+/* on a phone, where you are takes the brand's place; the map is one Escape away */
+@media (max-width: 600px) {
+  .nav:has(.where) .brand { display: none; }
+  .where { margin-left: 0; }
+}
 
 /* --- button --- */
 .btn {

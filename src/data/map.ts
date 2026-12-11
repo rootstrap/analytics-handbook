@@ -2,6 +2,8 @@ import type { Step } from './types'
 
 /** Everything readable on level 0. The layout reads the shape from steps.ts and areas.ts. */
 export const MAP = {
+  /** The header says where you are: the open step or area, and the path in force. */
+  header: { here: 'You are at', path: 'Path' },
   eyebrow: 'Rootstrap',
   badge: 'Internal',
   title: 'How We Instrument a Product',
