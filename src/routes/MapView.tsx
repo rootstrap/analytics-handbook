@@ -60,8 +60,6 @@ function buildTrack(sequence: readonly Step[]) {
     template: template.join(' '),
     /** Where the Tooling band ends on the wide canvas, or null when no step here needs a tool. */
     toolEnd: toolCols.length ? Math.max(...toolCols) + 1 : null,
-    /** Does this track pass through the gates? */
-    crosses: sequence.some((s) => phaseOf(s) <= SEAM) && sequence.some((s) => phaseOf(s) > SEAM),
   }
 }
 
@@ -122,14 +120,18 @@ export function MapView({ route }: { route: Route }) {
       ? route
       : pathSteps
         ? { name: 'step', slug: pathSteps[0].slug, path: path.id }
-        : path.area
-          ? { name: 'area', id: path.area, path: path.id }
+        : path.areas.length
+          ? { name: 'area', id: path.areas[0], path: path.id }
           : route
   const currentStep = open.name === 'step' ? STEPS.find((s) => s.slug === open.slug) : undefined
   const currentArea = open.name === 'area' ? AREAS.find((a) => a.id === open.id) : undefined
   const currentHot = currentStep ? stepKey(currentStep.n) : currentArea ? hotOfArea(currentArea.id) : null
 
   const track = path && pathSteps ? trackFor(path, pathSteps) : FULL
+  /** With a path chosen, its areas stay lit and the others dim; without one, all are lit. */
+  const lit = (areaId: string) => !path || path.areas.includes(areaId)
+  const wireMuted = (w: Wire) =>
+    w.kind === 'method' ? !lit('method') : w.kind === 'tool' ? !lit('tooling') : w.kind === 'leash' ? !lit(w.touches[0]) : false
   const sequence = track.sequence
   const stepIndex = currentStep ? sequence.indexOf(currentStep) : -1
   const routeKey = href(route)
@@ -369,7 +371,7 @@ export function MapView({ route }: { route: Route }) {
       return (
         <a
           key="gate"
-          className={`cv-gate${track.crosses ? '' : ' muted'}`}
+          className={`cv-gate${lit('gates') ? '' : ' muted'}`}
           href={link({ name: 'area', id: gates.id })}
           data-hot="gate"
           aria-current={here('gate')}
@@ -429,12 +431,12 @@ export function MapView({ route }: { route: Route }) {
                 key={w.id}
                 data-w={w.id}
                 d={w.d}
-                className={`wire ${w.kind}${hot && w.touches.includes(hot) ? ' lit' : ''}`}
+                className={`wire ${w.kind}${hot && w.touches.includes(hot) ? ' lit' : ''}${wireMuted(w) ? ' muted' : ''}`}
               />
             ))}
           </svg>
 
-          <a ref={reg('method')} className="band cv-method" href={link({ name: 'area', id: method.id })} data-hot="method" aria-current={here('method')}>
+          <a ref={reg('method')} className={`band cv-method${lit('method') ? '' : ' muted'}`} href={link({ name: 'area', id: method.id })} data-hot="method" aria-current={here('method')}>
             <Tile icon={method.icon} accent={method.accent} size={40} />
             <b>{method.title}</b>
             <span className="blurb">{MAP.method.blurb}</span>
@@ -448,7 +450,7 @@ export function MapView({ route }: { route: Route }) {
 
           <a
             ref={reg('tooling')}
-            className={`band cv-tooling${track.toolEnd === null ? ' muted' : ''}`}
+            className={`band cv-tooling${lit('tooling') ? '' : ' muted'}`}
             href={link({ name: 'area', id: tooling.id })}
             data-hot="tooling"
             aria-current={here('tooling')}
@@ -463,7 +465,7 @@ export function MapView({ route }: { route: Route }) {
             {ASIDE.map((id) => {
               const a = area(id)
               return (
-                <a key={id} ref={reg(id)} className="chip" href={link({ name: 'area', id: a.id })} data-hot={id} title={a.blurb} aria-current={here(id)}>
+                <a key={id} ref={reg(id)} className={`chip${lit(id) ? '' : ' muted'}`} href={link({ name: 'area', id: a.id })} data-hot={id} title={a.blurb} aria-current={here(id)}>
                   <Tile icon={a.icon} accent={a.accent} size={27} />
                   <span>{a.title}</span>
                   <span className="vh">: {a.blurb}</span>

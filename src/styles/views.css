@@ -121,8 +121,10 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .cv-method { grid-column: 1 / -1; grid-row: 1; }
 .cv-tooling { grid-column: 1 / var(--tool-end); grid-row: 6; }
 /* off the chosen path: still there for reference, dimmed */
-.band.muted, .cv-gate.muted { opacity: 0.32; transition: opacity var(--dur) var(--ease); }
-.band.muted:hover, .band.muted:focus-visible, .cv-gate.muted:hover, .cv-gate.muted:focus-visible { opacity: 0.6; }
+.band.muted, .cv-gate.muted, .chip.muted { opacity: 0.32; transition: opacity var(--dur) var(--ease); }
+.band.muted:hover, .band.muted:focus-visible, .cv-gate.muted:hover, .cv-gate.muted:focus-visible,
+.chip.muted:hover, .chip.muted:focus-visible { opacity: 0.6; }
+.wire.muted { opacity: 0.32; }
 
 /* phase brackets: the Method connector lands on the line */
 .cv-phase {

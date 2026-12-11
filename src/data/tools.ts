@@ -47,27 +47,27 @@ export const OPEN_ITEMS: OpenItem[] = [
 export const PATHS: PathOption[] = [
   {
     id: 'starting', label: 'I am starting a project', sub: 'Nothing instrumented yet',
-    steps: ['01', '02', '03', '04', '05', '06'],
-    guidance: 'All eleven steps apply, in order. Turn it on, let intake draft the contract, answer the questions only you can answer, and approve. The two gates are what will stop you, so read those before you start rather than at approval.',
+    steps: ['01', '02', '03', '04', '05', '06'], areas: ['method', 'gates', 'tooling'],
+    guidance: 'The first six steps, in order: turn it on, let intake draft the contract, answer the questions only you can answer, and get a person to approve it. Steps 04 and 05 read your tool’s plug. The two gates are what will stop you, so read those before you start rather than at approval.',
   },
   {
     id: 'building', label: 'I am building a feature', sub: 'The contract is approved',
-    steps: ['07', '08'],
-    guidance: 'Your capability declares what it fires, in its own frontmatter, approved along with it. The tracking code lands at that capability’s close, not at the end of the project. The part of your tool you need is the plug’s implementation notes.',
+    steps: ['07', '08'], areas: ['tooling', 'example', 'gates'],
+    guidance: 'Your capability declares what it fires, in its own frontmatter, approved along with it. The tracking code lands at that capability’s close, not at the end of the project. The part of your tool you need is the plug’s implementation notes. While any readiness item is still pending, the gate stops the first brief carrying approved events.',
   },
   {
     id: 'verifying', label: 'I am verifying events', sub: 'Code has shipped',
-    steps: ['10'],
-    guidance: 'The adapter gives you five read operations against the tool. A pass counts only when a person produced it on a named environment that is not local, and the second pass of the run needs the Operator’s own word.',
+    steps: ['10'], areas: ['tooling', 'gates', 'state'],
+    guidance: 'The adapter gives you five read operations against the tool. A pass counts only when a person produced it on a named environment that is not local, and the second pass of the run needs the Operator’s own word. That environment is the dev/staging destination the first gate makes someone decide. Today nothing runs the five operations for you: they are done by hand, and State says so.',
   },
   {
     id: 'adding-tool', label: 'I am adding a tool', sub: 'Not Mixpanel',
-    steps: ['04', '05', '08', '09', '10'],
-    guidance: 'The method is untouched. Write one plug and one adapter, and the five tool-dependent steps light up. The checklist is in Tooling.',
+    steps: ['04', '05', '08', '09', '10'], areas: ['tooling', 'gates'],
+    guidance: 'The method is untouched. Write one plug and one adapter, and the five tool-dependent steps light up. The checklist is in Tooling. The readiness list you write is the one the second gate reads.',
   },
   {
     id: 'understanding', label: 'I just want to understand it', sub: 'Start with the Method',
-    steps: [], area: 'method',
+    steps: [], areas: ['method'],
     guidance: 'Read the Method, then the Procedure end to end. Twenty minutes, and you will be able to explain the system to someone else.',
   },
 ]
