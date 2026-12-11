@@ -32,5 +32,11 @@ export function where(route: Route) {
           : route
   const currentStep = open.name === 'step' ? STEPS.find((s) => s.slug === open.slug) : undefined
   const currentArea = open.name === 'area' ? AREAS.find((a) => a.id === open.id) : undefined
-  return { path, pathSteps, strayPath, open, currentStep, currentArea }
+  /**
+   * A path that rebuilds the track lights the areas it needs and dims the rest, on the canvas
+   * and in the header alike. Procedure is always lit: the path's steps are its steps. A path
+   * with no steps is a recommendation, not a filter: everything stays lit.
+   */
+  const lit = (areaId: string) => !path || !pathSteps || areaId === 'procedure' || path.areas.includes(areaId)
+  return { path, pathSteps, strayPath, open, currentStep, currentArea, lit }
 }

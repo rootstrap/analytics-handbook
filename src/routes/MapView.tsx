@@ -120,18 +120,13 @@ export function MapView({ route }: { route: Route }) {
   const detail = useRef<HTMLElement>(null)
   const pendingFocus = useRef<string | null>(null)
 
-  const { path, pathSteps, strayPath, open, currentStep, currentArea } = where(route)
+  const { path, pathSteps, strayPath, open, currentStep, currentArea, lit } = where(route)
   useEffect(() => {
     if (strayPath) window.location.replace(href({ ...route, path: undefined }))
   }, [strayPath, route])
   const currentHot = currentStep ? stepKey(currentStep.n) : currentArea ? hotOfArea(currentArea.id) : null
 
   const track = path && pathSteps ? trackFor(path, pathSteps) : FULL
-  /**
-   * A path that rebuilds the track also lights its areas and dims the rest. A path with no
-   * steps is a recommendation, not a filter: everything stays lit.
-   */
-  const lit = (areaId: string) => !path || !pathSteps || path.areas.includes(areaId)
   const wireMuted = (w: Wire) =>
     w.kind === 'method' ? !lit('method') : w.kind === 'tool' ? !lit('tooling') : false
   const sequence = track.sequence

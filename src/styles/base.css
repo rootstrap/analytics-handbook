@@ -74,6 +74,8 @@ code, .mono { font-family: var(--f-mono); font-size: 0.875em; }
   text-decoration: none; transition: color var(--dur) var(--ease);
 }
 .nav a.link:hover, .nav a.link[aria-current="page"] { color: var(--fg); }
+/* off the chosen path: still there, dimmed, as on the canvas */
+.nav a.link.off { opacity: 0.32; }
 @media (max-width: 760px) { .nav .link { display: none; } }
 /* on a phone, where you are takes the brand's place; the map is one Escape away */
 @media (max-width: 600px) {

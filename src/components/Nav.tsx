@@ -6,10 +6,11 @@ import { Tile } from './Tile'
 
 /**
  * The header stays on screen and says where you are: the open step (its number in the
- * purple dot it has on the track) or area, and the chosen path as a chip. Then the areas.
+ * purple dot it has on the track) or area, and the chosen path as a chip. Then the areas,
+ * lit and dimmed by the path the way the canvas is.
  */
 export function Nav({ route }: { route: Route }) {
-  const { path, currentStep, currentArea } = where(route)
+  const { path, currentStep, currentArea, lit } = where(route)
   return (
     <nav className="nav">
       <a className="brand" href="#/">Analytics Handbook<i>.</i></a>
@@ -39,7 +40,7 @@ export function Nav({ route }: { route: Route }) {
       {AREAS.map((a) => (
         <a
           key={a.id}
-          className="link"
+          className={`link${lit(a.id) ? '' : ' off'}`}
           href={`#/area/${a.id}`}
           aria-current={currentArea?.id === a.id ? 'page' : undefined}
         >
