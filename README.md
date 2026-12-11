@@ -45,10 +45,10 @@ src/
     tools.ts     tool coverage, the plug checklist, open items, the paths
     sprites.ts   the pixel sprites, generated
     types.ts
-  components/  Sprite, Tile, Badge, CoverageBar, Nav
-  routes/      MapView (level 0, the canvas), AreaView (level 1), StepView (level 2)
+  components/  Sprite, Tile, Badge, CoverageBar, Nav, AreaDetail (level 1), StepDetail (level 2)
+  routes/      MapView: the canvas, which every route renders
   styles/      tokens.css, base.css, views.css
-  lib/         a hash router in forty lines
+  lib/         a hash router in forty lines, the bold/italic helper
 ```
 
 The map is one grid drawn as a track: Method above, Tooling below, the gate barrier on the
@@ -59,8 +59,11 @@ seam. The connectors are SVG paths measured from the nodes, so the layout follow
 sentence or add a step. If this handbook ever gets generated from the delivery system itself,
 `src/data` is the seam where that plugs in.
 
-Routing is on the hash (`#/area/method`, `#/step/decide-where-the-data-lives`) so the build is a
-plain static folder with no server rewrites to configure.
+Areas and steps open on that same canvas, under the track (inside it, under the node, on a
+phone), with the open node marked. Left and right arrow keys move along the track and Escape
+closes. Routing is on the hash (`#/area/method`, `#/step/decide-where-the-data-lives`), so a link
+lands on its node with the track drawn around it, and the build is a plain static folder with no
+server rewrites to configure.
 
 ## Design
 

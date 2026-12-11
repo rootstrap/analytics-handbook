@@ -4,12 +4,12 @@
 .hero .meta { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-2); }
 .areahead { display: flex; align-items: center; gap: var(--s-5); }
 
-h2.sh {
+h2.sh, h3.sh {
   font: 600 0.75rem var(--f-body); letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--fg-subtle); margin: var(--s-16) 0 var(--s-4);
   display: flex; align-items: center; gap: var(--s-3);
 }
-h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .hint { font-size: 0.875rem; color: var(--fg-subtle); margin-bottom: var(--s-4); }
 .prose { display: grid; gap: var(--s-4); max-width: 68ch; color: var(--fg-muted); }
 .prose b { color: var(--fg); font-weight: 600; }
@@ -149,6 +149,8 @@ h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .cv-step:hover .dot, .cv-step:focus-visible .dot { background: var(--rs-neutral-700); }
 .cv-step:hover .lbl, .cv-step:focus-visible .lbl { color: var(--fg); }
 .cv-step.off { opacity: 0.32; }
+.cv-step[aria-current] .dot { background: var(--rs-accent-purple); color: var(--ink); }
+.cv-step[aria-current] .lbl { color: var(--fg); }
 
 /* the gate barrier: across the track, on the seam */
 .canvas > .cv-gate { z-index: 2; }
@@ -183,6 +185,27 @@ h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .chip .tile { border-radius: var(--r-sm); }
 .chip:hover, .chip:focus-visible { background: var(--rs-neutral-700); color: var(--fg); }
 
+/* where you are: a purple badge on the open area, the purple dot on the open step */
+.band[aria-current], .chip[aria-current] { background: var(--rs-neutral-700); color: var(--fg); }
+.band .badge { margin-left: auto; }
+.cv-gate[aria-current] .lbl {
+  background: var(--rs-accent-purple); color: var(--ink);
+  border-radius: var(--r-pill); padding: 3px 8px;
+}
+.canvas.on-procedure .wire.track { stroke: var(--rs-accent-purple); }
+.canvas.has-hot.on-procedure .wire.track:not(.lit) { stroke: var(--line-strong); }
+
+/* levels 1 and 2, open on the canvas under the track */
+.canvas, .cv-step, .cv-gate, .cv-detail { scroll-margin-top: var(--s-4); }
+.cv-detail { grid-column: 1 / -1; grid-row: 8; margin-top: var(--s-10); }
+.cv-detail .keys { font: 500 0.75rem var(--f-body); color: var(--fg-subtle); margin-bottom: var(--s-4); }
+@media (hover: none) { .cv-detail .keys { display: none; } }
+.dhead { display: grid; gap: var(--s-4); }
+.dhead .meta { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.dtitle { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
+.cv-detail h3.sh { margin-top: var(--s-10); }
+.cv-detail .next { margin-top: var(--s-10); }
+
 /* narrow: the same canvas, turned. Keep the width in step with VERTICAL in MapView.tsx */
 @media (max-width: 999px) {
   .canvas {
@@ -215,6 +238,13 @@ h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   .cv-gate .bar { top: 50%; bottom: auto; left: -20px; right: -20px; width: auto; height: 6px; margin: -3px 0 0; }
   .cv-gate .tile { order: -1; margin: 0 0 0 -4px; }
   .cv-aside { grid-column: 2 / 4; grid-row: var(--aside-row); justify-self: start; }
+  .band .badge { display: none; }
+  /* the detail opens inside the track, under its node, across the whole canvas */
+  .canvas > .cv-detail { z-index: 3; }
+  .cv-detail {
+    grid-column: 1 / -1; grid-row: var(--r);
+    margin: var(--s-2) 0; padding: var(--s-4) 0 var(--s-6); background: var(--bg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

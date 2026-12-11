@@ -27,10 +27,8 @@ export function href(route: Route): string {
 export function useRoute(): Route {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash))
   useEffect(() => {
-    const onHash = () => {
-      setRoute(parse(window.location.hash))
-      window.scrollTo({ top: 0 })
-    }
+    // No scroll to top: every route is the same canvas, and the map keeps its place.
+    const onHash = () => setRoute(parse(window.location.hash))
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])

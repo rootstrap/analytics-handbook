@@ -22,6 +22,32 @@ export const MAP = {
   },
   needsTool: 'needs your tool',
 
+  /** Levels 1 and 2, opened in place on the canvas. */
+  detail: {
+    procedure: 'Procedure',
+    stepOf: (n: string, total: number) => `Step ${n} of ${total}`,
+    needsTool: 'Needs your tool',
+    why: 'Why',
+    yourTool: 'Your tool',
+    inPractice: 'In practice',
+    noTool: 'Nothing. This step is identical whichever analytics tool the project uses.',
+    stepLink: (n: string) => `Step ${n}`,
+    close: 'Back to',
+    closeTarget: 'The map',
+    keys: 'Left and right arrow keys move along the track. Escape closes.',
+    area: 'Area',
+    here: 'Here',
+    notFound: 'Nothing on the map by that name.',
+    procedureList: 'Eleven steps, four phases',
+    procedureHint: 'A dot marks a step that needs to know your tool.',
+    toolingLayers: 'Where tool knowledge lives',
+    toolingReady: 'Which tools are ready',
+    toolingReadyHint: (steps: string) => `The five tool-dependent steps: ${steps}.`,
+    toolingAdd: 'Adding a tool',
+    unblocks: (n: string) => `Unblocks step ${n}`,
+    openItems: 'Open items',
+  },
+
   shortHeading: 'The Short Version',
   short: [
     'Analytics is **opt-in per project**. One line turns it on, and nothing downstream exists until it does.',

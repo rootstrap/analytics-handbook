@@ -1,0 +1,51 @@
+import { STEPS } from '@/data/steps'
+import { MAP } from '@/data/map'
+import type { Step } from '@/data/types'
+import { Badge } from './Badge'
+
+const D = MAP.detail
+
+/** Level 2, opened in place under the track. The track itself shows where this step sits. */
+export function StepDetail({ step }: { step: Step }) {
+  const i = STEPS.indexOf(step)
+  const prev = STEPS[i - 1]
+  const next = STEPS[i + 1]
+
+  return (
+    <>
+      <header className="dhead">
+        <div className="eyebrow">
+          <span>{D.procedure} · {step.phase}</span>
+          <Badge>{D.stepOf(step.n, STEPS.length)}</Badge>
+        </div>
+        <h2 className="dtitle" id="detail-title">{step.title}</h2>
+        <p className="lede">{step.what}</p>
+        <div className="meta">
+          <Badge tone="purple">{step.who}</Badge>
+          {step.needsTool && <Badge tone="purple">{D.needsTool}</Badge>}
+        </div>
+      </header>
+
+      <div className="panel">
+        <div className="prow">
+          <div className="k">{D.why}</div>
+          <p>{step.why}</p>
+        </div>
+        <div className="prow">
+          <div className="k">{D.yourTool}</div>
+          {step.tool ? <p>{step.tool}</p> : <p className="subtle">{D.noTool}</p>}
+        </div>
+        <div className="prow sunk">
+          <div className="k">{D.inPractice}</div>
+          <p>{step.inPractice}</p>
+        </div>
+      </div>
+
+      <nav className="next">
+        {prev && <a href={`#/step/${prev.slug}`}><em>← {D.stepLink(prev.n)}</em><b>{prev.title}</b></a>}
+        {next && <a href={`#/step/${next.slug}`}><em>{D.stepLink(next.n)} →</em><b>{next.title}</b></a>}
+        <a href="#/"><em>{D.close}</em><b>{D.closeTarget}</b></a>
+      </nav>
+    </>
+  )
+}

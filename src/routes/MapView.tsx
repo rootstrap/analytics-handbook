@@ -6,6 +6,10 @@ import { MAP } from '@/data/map'
 import type { Step } from '@/data/types'
 import { Tile } from '@/components/Tile'
 import { Badge } from '@/components/Badge'
+import { StepDetail } from '@/components/StepDetail'
+import { AreaDetail } from '@/components/AreaDetail'
+import { rich } from '@/lib/rich'
+import { href, type Route } from '@/lib/router'
 
 /** Below this width the track runs top to bottom. Keep in step with views.css. */
 const VERTICAL = '(max-width: 999px)'
@@ -62,11 +66,10 @@ function useMedia(query: string) {
   return match
 }
 
-function bold(s: string) {
-  return s.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))
-}
+/** The node that stands for an area on the canvas. Procedure is the track itself. */
+const hotOfArea = (id: string) => (id === 'gates' ? 'gate' : id)
 
-export function MapView() {
+export function MapView({ route }: { route: Route }) {
   const [path, setPath] = useState<string | null>(null)
   const active = PATHS.find((p) => p.id === path)
   const off = (n: string) => !!active && active.steps.length > 0 && !active.steps.includes(n)
@@ -77,6 +80,28 @@ export function MapView() {
   const [wires, setWires] = useState<Wire[]>([])
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [hot, setHot] = useState<string | null>(null)
+  const detail = useRef<HTMLElement>(null)
+  const pendingFocus = useRef<string | null>(null)
+
+  // Where you are. Levels 1 and 2 open on this canvas; the URL says which node is open.
+  const currentStep = route.name === 'step' ? STEPS.find((s) => s.slug === route.slug) : undefined
+  const currentArea = route.name === 'area' ? AREAS.find((a) => a.id === route.id) : undefined
+  const currentHot = currentStep ? stepKey(currentStep.n) : currentArea ? hotOfArea(currentArea.id) : null
+  const stepIndex = currentStep ? STEPS.indexOf(currentStep) : -1
+  const routeKey = href(route)
+
+  // Narrow: the detail opens inside the track, right under its node, and later rows move down.
+  // Wide: it opens under the whole track. Areas without a node on the track open at the end.
+  const anchorCell =
+    route.name === 'map'
+      ? undefined
+      : TRACK.cells.find(
+          (c) => (c.kind === 'step' && currentStep === c.step) || (c.kind === 'gate' && currentHot === 'gate'),
+        )
+  const anchorRow = anchorCell ? anchorCell.row : null
+  const rowOf = (r: number) => (anchorRow !== null && r > anchorRow ? r + 1 : r)
+  const rows = TRACK.rows + (anchorRow !== null ? 1 : 0)
+  const detailRow = anchorRow !== null ? anchorRow + 1 : rows + 2
 
   const reg = useCallback(
     (key: string) => (el: HTMLElement | null) => {
@@ -171,15 +196,132 @@ export function MapView() {
     }
   }, [measure])
 
+  // Opening, moving or closing the detail can move nodes without resizing any of them.
+  // Then keep the open node and its detail in view, the track included where it fits.
+  useLayoutEffect(() => {
+    measure()
+    const key = pendingFocus.current
+    pendingFocus.current = null
+    if (key) canvas.current?.querySelector<HTMLElement>(`[data-hot="${key}"]`)?.focus({ preventScroll: true })
+    const c = canvas.current
+    const d = detail.current
+    if (route.name === 'map' || !c || !d) return
+    const below = d.getBoundingClientRect().top > window.innerHeight - 160
+    if (vertical) {
+      const node = anchorRow !== null ? c.querySelector<HTMLElement>(`[data-hot="${currentHot}"]`) : d
+      if (node && (below || node.getBoundingClientRect().top < 0)) node.scrollIntoView({ block: 'start' })
+    } else {
+      const top = c.getBoundingClientRect().top
+      if (below || top < 0) window.scrollTo({ top: window.scrollY + top - 16 })
+    }
+    // Runs once per route on purpose: everything else it reads follows from the route.
+  }, [routeKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Left and right move along the track; Escape closes the detail.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return
+      if (e.key === 'Escape') {
+        if (route.name !== 'map') window.location.hash = '#/'
+        return
+      }
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+      const last = STEPS.length - 1
+      const to =
+        e.key === 'ArrowRight'
+          ? stepIndex < 0 ? 0 : Math.min(stepIndex + 1, last)
+          : stepIndex < 0 ? last : Math.max(stepIndex - 1, 0)
+      if (to === stepIndex) return
+      e.preventDefault()
+      if (canvas.current?.contains(document.activeElement)) pendingFocus.current = stepKey(STEPS[to].n)
+      window.location.hash = `#/step/${STEPS[to].slug}`
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [route.name, stepIndex])
+
   const pick = (target: EventTarget | null) =>
     setHot((target as HTMLElement | null)?.closest<HTMLElement>('[data-hot]')?.dataset.hot ?? null)
 
   const canvasStyle = {
     '--cols': TRACK.template,
-    '--rows': TRACK.rows,
+    '--rows': rows,
     '--tool-end': TRACK.toolEnd,
-    '--aside-row': TRACK.rows + 1,
+    '--aside-row': rows + 1,
   } as CSSProperties
+
+  const here = (key: string) => (currentHot === key ? ('page' as const) : undefined)
+
+  const detailEl =
+    route.name === 'map' ? null : (
+      <section
+        key="detail"
+        ref={detail}
+        className="cv-detail"
+        aria-labelledby="detail-title"
+        style={{ '--r': detailRow } as CSSProperties}
+      >
+        <p className="keys">{MAP.detail.keys}</p>
+        {currentStep ? (
+          <StepDetail step={currentStep} />
+        ) : currentArea ? (
+          <AreaDetail area={currentArea} />
+        ) : (
+          <p className="lede" id="detail-title">{MAP.detail.notFound}</p>
+        )}
+      </section>
+    )
+
+  const renderCell = (c: Cell) => {
+    if (c.kind === 'phase') {
+      return (
+        <span
+          key={c.phase}
+          ref={reg(phaseKey(c.phase))}
+          className="cv-phase"
+          style={{ '--c': `${c.col} / span ${c.span}`, '--r': rowOf(c.row) } as CSSProperties}
+        >
+          {c.phase}
+        </span>
+      )
+    }
+    if (c.kind === 'gate') {
+      return (
+        <a
+          key="gate"
+          className="cv-gate"
+          href={`#/area/${gates.id}`}
+          data-hot="gate"
+          aria-current={here('gate')}
+          style={{ '--c': c.col, '--r': rowOf(c.row) } as CSSProperties}
+        >
+          <i className="bar" aria-hidden="true" />
+          <span className="lbl" aria-hidden="true">{MAP.gates.label}</span>
+          <Tile icon={gates.icon} accent={gates.accent} size={40} />
+          <span className="vh">{MAP.gates.sr}</span>
+        </a>
+      )
+    }
+    const s = c.step
+    return (
+      <a
+        key={s.n}
+        className={`cv-step${off(s.n) ? ' off' : ''}`}
+        href={`#/step/${s.slug}`}
+        data-hot={stepKey(s.n)}
+        aria-current={currentStep === s ? 'step' : undefined}
+        title={s.title}
+        style={{ '--c': c.col, '--r': rowOf(c.row) } as CSSProperties}
+      >
+        <span ref={reg(stepKey(s.n))} className="dot">{s.n}</span>
+        <span className="lbl">{s.short}</span>
+        <span className="vh">
+          , {s.title}{s.needsTool ? `, ${MAP.needsTool}` : ''}
+        </span>
+      </a>
+    )
+  }
 
   const method = area('method')
   const tooling = area('tooling')
@@ -198,7 +340,7 @@ export function MapView() {
 
       <div
         ref={canvas}
-        className={`canvas${hot ? ' has-hot' : ''}`}
+        className={`canvas${hot ? ' has-hot' : ''}${currentArea?.id === 'procedure' ? ' on-procedure' : ''}`}
         style={canvasStyle}
         onPointerOver={(e) => pick(e.target)}
         onPointerLeave={() => setHot(null)}
@@ -216,78 +358,40 @@ export function MapView() {
           ))}
         </svg>
 
-        <a ref={reg('method')} className="band cv-method" href={`#/area/${method.id}`} data-hot="method">
+        <a ref={reg('method')} className="band cv-method" href={`#/area/${method.id}`} data-hot="method" aria-current={here('method')}>
           <Tile icon={method.icon} accent={method.accent} size={40} />
           <b>{method.title}</b>
           <span className="blurb">{MAP.method.blurb}</span>
+          {here('method') && <Badge tone="purple">{MAP.detail.here}</Badge>}
         </a>
 
         {TRACK.cells.map((c) => {
-          if (c.kind === 'phase') {
-            return (
-              <span
-                key={c.phase}
-                ref={reg(phaseKey(c.phase))}
-                className="cv-phase"
-                style={{ '--c': `${c.col} / span ${c.span}`, '--r': c.row } as CSSProperties}
-              >
-                {c.phase}
-              </span>
-            )
-          }
-          if (c.kind === 'gate') {
-            return (
-              <a
-                key="gate"
-                className="cv-gate"
-                href={`#/area/${gates.id}`}
-                data-hot="gate"
-                style={{ '--c': c.col, '--r': c.row } as CSSProperties}
-              >
-                <i className="bar" aria-hidden="true" />
-                <span className="lbl" aria-hidden="true">{MAP.gates.label}</span>
-                <Tile icon={gates.icon} accent={gates.accent} size={40} />
-                <span className="vh">{MAP.gates.sr}</span>
-              </a>
-            )
-          }
-          const s = c.step
-          return (
-            <a
-              key={s.n}
-              className={`cv-step${off(s.n) ? ' off' : ''}`}
-              href={`#/step/${s.slug}`}
-              data-hot={stepKey(s.n)}
-              title={s.title}
-              style={{ '--c': c.col, '--r': c.row } as CSSProperties}
-            >
-              <span ref={reg(stepKey(s.n))} className="dot">{s.n}</span>
-              <span className="lbl">{s.short}</span>
-              <span className="vh">
-                , {s.title}{s.needsTool ? `, ${MAP.needsTool}` : ''}
-              </span>
-            </a>
-          )
+          const cell = renderCell(c)
+          return vertical && c === anchorCell && detailEl ? [cell, detailEl] : cell
         })}
 
-        <a ref={reg('tooling')} className="band cv-tooling" href={`#/area/${tooling.id}`} data-hot="tooling">
+        <a ref={reg('tooling')} className="band cv-tooling" href={`#/area/${tooling.id}`} data-hot="tooling" aria-current={here('tooling')}>
           <Tile icon={tooling.icon} accent={tooling.accent} size={40} />
           <b>{tooling.title}</b>
           <span className="blurb">{MAP.tooling.blurb}</span>
+          {here('tooling') && <Badge tone="purple">{MAP.detail.here}</Badge>}
         </a>
 
         <div className="cv-aside">
           {ASIDE.map((id) => {
             const a = area(id)
             return (
-              <a key={id} ref={reg(id)} className="chip" href={`#/area/${a.id}`} data-hot={id} title={a.blurb}>
+              <a key={id} ref={reg(id)} className="chip" href={`#/area/${a.id}`} data-hot={id} title={a.blurb} aria-current={here(id)}>
                 <Tile icon={a.icon} accent={a.accent} size={27} />
                 <span>{a.title}</span>
                 <span className="vh">: {a.blurb}</span>
+                {here(id) && <Badge tone="purple">{MAP.detail.here}</Badge>}
               </a>
             )
           })}
         </div>
+
+        {!(vertical && anchorCell) && detailEl}
       </div>
 
       <h2 className="sh">{MAP.pathsHeading}</h2>
@@ -308,7 +412,7 @@ export function MapView() {
 
       <section className="short">
         <h2>{MAP.shortHeading}</h2>
-        <ol>{MAP.short.map((s, i) => <li key={i}>{bold(s)}</li>)}</ol>
+        <ol>{MAP.short.map((s, i) => <li key={i}>{rich(s)}</li>)}</ol>
       </section>
     </main>
   )

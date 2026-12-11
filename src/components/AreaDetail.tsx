@@ -1,42 +1,38 @@
-import { AREAS } from '@/data/areas'
 import { STEPS, PHASES, TOOL_STEPS } from '@/data/steps'
 import { TOOLS, LAYERS, PLUG_CHECKLIST, OPEN_ITEMS } from '@/data/tools'
-import { Tile } from '@/components/Tile'
-import { Badge } from '@/components/Badge'
-import { CoverageBar } from '@/components/CoverageBar'
+import { MAP } from '@/data/map'
+import type { Area } from '@/data/types'
+import { rich } from '@/lib/rich'
+import { Tile } from './Tile'
+import { Badge } from './Badge'
+import { CoverageBar } from './CoverageBar'
 
-function rich(s: string) {
-  return s.split(/\*\*(.+?)\*\*/g).map((p, i) =>
-    i % 2 ? <b key={i}>{p}</b> : p.split(/\*(.+?)\*/g).map((q, j) => (j % 2 ? <i key={j}>{q}</i> : q)),
-  )
-}
+const D = MAP.detail
 
-export function AreaView({ id }: { id: string }) {
-  const area = AREAS.find((a) => a.id === id)
-  if (!area) return <main className="page"><h1>Not found</h1><p className="lede"><a href="#/">Back to the map</a></p></main>
-
+/** Level 1, opened in place on the canvas with its longer content. */
+export function AreaDetail({ area }: { area: Area }) {
   return (
-    <main className="page">
-      <header className="hero">
-        <div className="eyebrow"><span>Area</span><Badge>{area.title}</Badge></div>
+    <>
+      <header className="dhead">
+        <div className="eyebrow"><span>{D.area}</span><Badge>{area.title}</Badge></div>
         <div className="areahead">
-          <Tile icon={area.icon} accent={area.accent} size={64} />
-          <h1>{area.title}</h1>
+          <Tile icon={area.icon} accent={area.accent} size={48} />
+          <h2 className="dtitle" id="detail-title">{area.title}</h2>
         </div>
         <p className="lede">{area.intro}</p>
       </header>
 
       {area.sections.map((s) => (
         <section key={s.heading}>
-          <h2 className="sh">{s.heading}</h2>
+          <h3 className="sh">{s.heading}</h3>
           <div className="prose">{s.body.map((b, i) => <p key={i}>{rich(b)}</p>)}</div>
         </section>
       ))}
 
       {area.id === 'procedure' && (
         <section>
-          <h2 className="sh">Eleven steps, four phases</h2>
-          <p className="hint">A dot marks a step that needs to know your tool.</p>
+          <h3 className="sh">{D.procedureList}</h3>
+          <p className="hint">{D.procedureHint}</p>
           <div className="phasegrid">
             {PHASES.map((ph) => (
               <div key={ph} className="dphase">
@@ -60,7 +56,7 @@ export function AreaView({ id }: { id: string }) {
       {area.id === 'tooling' && (
         <>
           <section>
-            <h2 className="sh">Where tool knowledge lives</h2>
+            <h3 className="sh">{D.toolingLayers}</h3>
             <div className="layers">
               {LAYERS.map((l) => (
                 <div key={l.title} className="layer">
@@ -71,8 +67,8 @@ export function AreaView({ id }: { id: string }) {
             </div>
           </section>
           <section>
-            <h2 className="sh">Which tools are ready</h2>
-            <p className="hint">The five tool-dependent steps: {TOOL_STEPS.join(', ')}.</p>
+            <h3 className="sh">{D.toolingReady}</h3>
+            <p className="hint">{D.toolingReadyHint(TOOL_STEPS.join(', '))}</p>
             <div className="toolrows">
               {TOOLS.map((t) => (
                 <div key={t.name} className="toolrow">
@@ -83,11 +79,11 @@ export function AreaView({ id }: { id: string }) {
             </div>
           </section>
           <section>
-            <h2 className="sh">Adding a tool</h2>
+            <h3 className="sh">{D.toolingAdd}</h3>
             <ol className="checklist">
               {PLUG_CHECKLIST.map((c) => (
                 <li key={c.title}>
-                  <span className="tag">Unblocks step {c.unblocks}</span>
+                  <span className="tag">{D.unblocks(c.unblocks)}</span>
                   <b>{c.title}</b><p>{c.body}</p>
                 </li>
               ))}
@@ -98,7 +94,7 @@ export function AreaView({ id }: { id: string }) {
 
       {area.id === 'state' && (
         <section>
-          <h2 className="sh">Open items</h2>
+          <h3 className="sh">{D.openItems}</h3>
           <div className="items">
             {OPEN_ITEMS.map((o) => (
               <div key={o.title} className="item">
@@ -111,12 +107,8 @@ export function AreaView({ id }: { id: string }) {
       )}
 
       <nav className="next">
-        {AREAS.filter((a) => a.id !== area.id).slice(0, 3).map((a) => (
-          <a key={a.id} href={`#/area/${a.id}`}>
-            <em>Area</em><b>{a.title}</b>
-          </a>
-        ))}
+        <a href="#/"><em>{D.close}</em><b>{D.closeTarget}</b></a>
       </nav>
-    </main>
+    </>
   )
 }
