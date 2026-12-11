@@ -1,0 +1,52 @@
+export type AccentName = 'green' | 'pink' | 'purple' | 'sky' | 'turquoise' | 'yellow-soft'
+export type BadgeTone = 'purple' | 'green' | 'sky' | 'pink' | 'lime' | 'quiet'
+
+export interface Area {
+  id: string
+  title: string
+  blurb: string
+  icon: string
+  accent: AccentName
+  /** Level 1: why this area exists and what it holds. */
+  intro: string
+  sections: { heading: string; body: string[] }[]
+}
+
+export interface Step {
+  n: string
+  slug: string
+  title: string
+  phase: 'Plan' | 'Set Up' | 'Build' | 'Prove & Keep'
+  /** Who carries the step. */
+  who: string
+  /** Does it need to know which analytics tool the project uses? */
+  needsTool: boolean
+  what: string
+  why: string
+  tool?: string
+  /** What the reference project actually did. Anonymised. */
+  inPractice: string
+}
+
+export interface ToolRow {
+  name: string
+  /** One entry per tool-dependent step, in the order of TOOL_STEPS. */
+  coverage: ('yes' | 'partial' | 'no')[]
+  note: string
+}
+
+export interface OpenItem {
+  title: string
+  tone: BadgeTone
+  label: string
+  body: string
+}
+
+export interface PathOption {
+  id: string
+  label: string
+  sub: string
+  /** Step numbers this path cares about. */
+  steps: string[]
+  guidance: string
+}

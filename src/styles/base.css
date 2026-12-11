@@ -1,0 +1,93 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html { color-scheme: dark; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 16px/1.6 var(--f-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.25rem, 5vw, 4rem); }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+h3 { font-size: 1.375rem; }
+h4 { font-size: 1.0625rem; }
+p  { margin: 0; }
+a  { color: inherit; }
+button { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--r-xs); }
+
+code, .mono { font-family: var(--f-mono); font-size: 0.875em; }
+
+.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--page-pad) var(--s-24); }
+.lede { font-size: 1.125rem; color: var(--fg-muted); max-width: 62ch; }
+.muted { color: var(--fg-muted); }
+.subtle { color: var(--fg-subtle); }
+
+.eyebrow {
+  display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap;
+  font: 600 0.8125rem var(--f-body); letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent);
+}
+
+.px { image-rendering: pixelated; display: block; }
+
+/* --- nav --- */
+.nav {
+  display: flex; align-items: center; gap: var(--s-4);
+  height: 80px; border-bottom: 1px solid var(--line);
+  max-width: var(--page-max); margin: 0 auto; padding: 0 var(--page-pad);
+}
+.nav .brand { font: 700 1.0625rem var(--f-display); letter-spacing: -0.02em; text-decoration: none; }
+.nav .brand i { color: var(--accent); font-style: normal; }
+.nav .spacer { flex: 1; }
+.nav a.link {
+  font: 500 0.9375rem var(--f-body); color: var(--fg-muted);
+  text-decoration: none; transition: color var(--dur) var(--ease);
+}
+.nav a.link:hover, .nav a.link[aria-current="page"] { color: var(--fg); }
+@media (max-width: 760px) { .nav .link { display: none; } }
+
+/* --- button --- */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  background: var(--accent); color: var(--ink); border: 0;
+  border-radius: var(--r-pill); padding: 11px 20px;
+  font: 600 0.9375rem var(--f-body); cursor: pointer; text-decoration: none;
+  transition: background var(--dur) var(--ease);
+}
+.btn:hover { background: var(--rs-primary-600); }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line-strong); }
+.btn.ghost:hover { background: rgba(255,255,255,0.06); }
+
+/* --- badge: one shape, solid fill, ink text --- */
+.badge {
+  display: inline-flex; align-items: center; gap: var(--s-1);
+  border-radius: var(--r-pill); padding: 5px 12px;
+  font: 600 0.6875rem/1 var(--f-body); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink); background: var(--fg-muted);
+  white-space: nowrap;
+}
+.badge.purple { background: var(--rs-accent-purple); }
+.badge.green  { background: var(--rs-accent-green); }
+.badge.sky    { background: var(--rs-accent-sky); }
+.badge.pink   { background: var(--rs-accent-pink); }
+.badge.lime   { background: var(--accent); }
+.badge.quiet  { background: transparent; color: var(--fg-muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+/* --- card --- */
+.card { background: var(--bg-elevated); border-radius: var(--r-lg); padding: var(--s-6); }
+.card.sunk { background: var(--bg-elevated-2); }
+
+/* --- tile: a solid accent square holding a sprite --- */
+.tile { border-radius: var(--r-md); display: grid; place-items: center; flex: none; }

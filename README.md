@@ -1,0 +1,93 @@
+# Analytics Handbook
+
+How Rootstrap instruments a product: the method, the eleven-step procedure, the per-tool layer,
+the two gates, and one worked example.
+
+**Live:** not deployed yet.
+
+## What this is
+
+A small website, not a document. It opens on a map of six areas; every node is a link. Pick an
+area to go deeper, or pick what you are here to do and the map dims everything you do not need.
+
+Four levels, and each one is useful on its own:
+
+| Level | What it is | Time to read |
+| --- | --- | --- |
+| 0 · The map | One screen. The whole system visible, every node clickable. | 10 seconds |
+| 1 · The area | What it is, why it exists, what stops it, where it stands. | 2 minutes |
+| 2 · The step | What you do, why that way, what your tool contributes, what happened in practice. | 1 minute each |
+| 3 · The reference | The real numbers and the open items. | as long as it takes |
+
+If someone reads only level 0 they have understood the system. If they read 0 and 1 they can
+explain it to someone else. Level 3 is for whoever is about to execute.
+
+## Running it
+
+```sh
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # static output in dist/
+npm run typecheck
+```
+
+Vite 5 and React 18, TypeScript, no UI framework and no CSS framework. The whole thing is about
+200 kB of JavaScript before compression and builds in under a second.
+
+## How it is put together
+
+```
+src/
+  data/        all content, typed. Editing the handbook means editing these files.
+    areas.ts     the six areas and their level-1 copy
+    steps.ts     the eleven steps
+    tools.ts     tool coverage, the plug checklist, open items, the paths
+    sprites.ts   the pixel sprites, generated
+    types.ts
+  components/  Sprite, Tile, Badge, CoverageBar, Nav
+  routes/      MapView (level 0), AreaView (level 1), StepView (level 2)
+  styles/      tokens.css, base.css, views.css
+  lib/         a hash router in forty lines
+```
+
+**Content is data, markup is code.** Nobody should have to touch a component to correct a
+sentence or add a step. If this handbook ever gets generated from the delivery system itself,
+`src/data` is the seam where that plugs in.
+
+Routing is on the hash (`#/area/method`, `#/step/decide-where-the-data-lives`) so the build is a
+plain static folder with no server rewrites to configure.
+
+## Design
+
+Built on the Rootstrap Design System: dark by default on `#191a1b`, cards on `#242425` with no
+border and no shadow, one chartreuse accent at `#f6ff7a`, Poppins for headings in Title Case,
+Inter for body. Tokens live in `src/styles/tokens.css` with their source names.
+
+### Where we deviate, and why
+
+Two deliberate departures, written down so they are choices rather than drift:
+
+1. **The tertiary accent colours are used as UI surfaces.** In the source system the eight
+   "shape" colours are fills inside decorative illustrations and never surfaces. Here they fill
+   the area tiles and the badges. For an internal handbook that needs six areas to be told apart
+   at a glance, the alternative was six shades of grey.
+
+2. **The icons are pixel art.** The source system specifies a monoline 24px set at 2px stroke
+   with no glyphs. These sprites occupy the slot the source system gives to decorative shape
+   illustrations, not the one it gives to functional icons. They are 16×16, four colours at most,
+   and every one sits beside a word rather than instead of one.
+
+Badges are one shape, always a solid fill with ink text, never an opacity. Four meanings and
+nothing else: purple for where you are and what a step needs, green for complete, sky for
+partial, pink for missing.
+
+## Content rules
+
+The worked example is anonymised. No names, no decision identifiers, no project identifiers, no
+internal file paths, and nothing about that project's own consent or retention decisions. What is
+shown is the shape of the work, which is the part worth publishing. Keep it that way: this
+repository is public.
+
+---
+
+made with love by Jasu

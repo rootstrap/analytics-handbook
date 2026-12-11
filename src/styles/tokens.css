@@ -1,0 +1,70 @@
+/* Rootstrap Design System tokens, taken from the source system.
+   Dark is the default theme. Light exists for short blocks inside a dark page. */
+:root {
+  /* primary: the one accent */
+  --rs-primary-400: #f7ff8f;
+  --rs-primary-500: #f6ff7a;   /* THE brand chartreuse */
+  --rs-primary-600: #f3ff47;   /* button hover */
+  --rs-primary-ink: #4a5400;   /* accent text on light surfaces */
+
+  /* secondary */
+  --rs-secondary-500: #778fed;
+
+  /* neutrals */
+  --rs-white: #ffffff;
+  --rs-neutral-100: #f5f5f5;
+  --rs-neutral-200: #e3e3e5;
+  --rs-neutral-300: #d5d5d9;
+  --rs-neutral-400: #bcbcc0;
+  --rs-neutral-500: #969699;
+  --rs-neutral-600: #575759;
+  --rs-neutral-700: #3d3d3f;
+  --rs-neutral-800: #242425;
+  --rs-neutral-900: #191a1b;
+
+  /* tertiary "shape" colours.
+     In the source system these are fills inside decorative illustrations and never
+     UI surfaces. This handbook uses them as tile and badge fills: a deliberate
+     deviation, recorded in README.md under "Where we deviate". */
+  --rs-accent-green: #baff99;
+  --rs-accent-pink: #ff99ca;
+  --rs-accent-purple: #ba99ff;
+  --rs-accent-sky: #99e0ff;
+  --rs-accent-turquoise: #69e8d9;
+  --rs-accent-yellow-soft: #deff99;
+
+  /* semantic */
+  --bg: var(--rs-neutral-900);
+  --bg-elevated: var(--rs-neutral-800);
+  --bg-elevated-2: #1c1c1e;
+  --fg: var(--rs-white);
+  --fg-muted: var(--rs-neutral-400);
+  --fg-subtle: var(--rs-neutral-500);
+  --line: var(--rs-neutral-700);
+  --line-strong: var(--rs-neutral-600);
+  --accent: var(--rs-primary-500);
+  --ink: var(--rs-neutral-900);
+
+  /* radii */
+  --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 24px; --r-pill: 200px;
+
+  /* 4-pt spacing */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
+  --s-8: 32px; --s-9: 36px; --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px; --s-24: 96px;
+
+  /* type */
+  --f-display: "Poppins", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* motion */
+  --dur: 240ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* layout */
+  --page-max: 1248px;
+  --page-pad: 96px;
+}
+
+@media (max-width: 1135px) { :root { --page-pad: 32px; } }
+@media (max-width: 600px)  { :root { --page-pad: 20px; } }
