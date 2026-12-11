@@ -2,6 +2,7 @@ import { STEPS } from '@/data/steps'
 import { MAP } from '@/data/map'
 import type { Step } from '@/data/types'
 import { Badge } from './Badge'
+import { Sprite } from './Sprite'
 
 const D = MAP.detail
 
@@ -40,6 +41,15 @@ export function StepDetail({ step, sequence, link, close }: Props) {
           <div className="k">{D.why}</div>
           <p>{step.why}</p>
         </div>
+        {step.cost && (
+          <div className="prow cost">
+            <div className="k">{D.cost}</div>
+            <p>
+              <Sprite name="bunny" size={32} className="bun" />
+              <span>{step.cost}</span>
+            </p>
+          </div>
+        )}
         <div className="prow">
           <div className="k">{D.yourTool}</div>
           {step.tool ? <p>{step.tool}</p> : <p className="subtle">{D.noTool}</p>}

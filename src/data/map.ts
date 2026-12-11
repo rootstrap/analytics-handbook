@@ -28,6 +28,7 @@ export const MAP = {
     stepOf: (n: string, total: number) => `Step ${n} of ${total}`,
     needsTool: 'Needs your tool',
     why: 'Why',
+    cost: 'If it goes wrong',
     yourTool: 'Your tool',
     inPractice: 'In practice',
     noTool: 'Nothing. This step is identical whichever analytics tool the project uses.',

@@ -72,15 +72,39 @@ bouncy, never parallax, never scroll-jacking. Within that:
 
 ### Give the sprites a job
 
-Right now they are ornaments. Pick one of these and commit to it:
+Bun marks the steps that bite. A step can carry a `cost`: one sentence on what it costs when
+that step goes wrong, taken from the step's own copy and never written fresh. When a step has
+one, its panel shows a row, *If it goes wrong*, with Bun beside the sentence, inside the panel
+and not floating over it. Steps without a cost show nothing. This is the only place on the
+site the mascot appears.
 
-- The gate sprite closes and opens as you cross the seam.
-- The step node carries its own small sprite and the current one is the only coloured sprite on
-  the canvas.
-- Bun appears once per session, bottom corner, and says the one thing worth knowing on that
-  screen.
+Five steps have a cost today, each sentence lifted from that step's own copy:
 
-Any of the three is better than a static tile.
+- **04**, region is fixed when the project is created, so moving it later is a migration.
+- **05**, the failure arrives before the code, not after a week of events in the wrong project.
+- **08**, without one typed wrapper, a change to identity handling means hunting calls.
+- **09**, a chart that is wrong in a plausible way is worse than no chart.
+- **10**, a record read too early is a false alarm that costs a developer a day. (This one
+  comes from the step's tool note rather than its why.)
+
+Those five are exactly the five tool-dependent steps. The track already says so without a
+word: they are the steps Tooling's connectors rise into. Nothing extra is drawn on the track
+to repeat it.
+
+The three options first proposed here were dropped:
+
+- **The gate sprite closing and opening as you cross the seam.** The barrier already shows
+  that everything passes through it. Animating it on every crossing adds motion that carries
+  no new information, which is the restrained motion rule's opposite.
+- **A sprite on every step node, the current one in colour.** Eleven more marks on a dense
+  track compete with the numbers and labels, and the purple dot already says where you are.
+  Two markers for one fact.
+- **Bun once per session in a corner, saying the one thing worth knowing.** A floating mascot
+  is detached from the content it talks about, interrupts, and needs a line per screen that
+  would either repeat the page or be invented. That is an ornament with a speech bubble.
+
+Bun beside a cost does a job those three do not. It carries information the copy already
+holds, appears only where it is true, and sits next to the words it is about.
 
 ## What must not change
 
@@ -104,7 +128,7 @@ Any of the three is better than a static tile.
 2. Move the step and area detail onto that canvas, with keyboard navigation.
 3. Make the paths re-route instead of dim.
 4. Add the motion, with the reduced-motion fallback.
-5. Give the sprites their job.
+5. Give the sprites their job: Bun marks the steps that bite.
 
 Each of those is shippable on its own. Do not do them all in one commit.
 

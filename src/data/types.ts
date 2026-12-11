@@ -26,6 +26,11 @@ export interface Step {
   what: string
   why: string
   tool?: string
+  /**
+   * One sentence on what it costs when this step goes wrong, taken from the step's own copy.
+   * Only on the steps that bite; Bun appears beside it in the step's panel and nowhere else.
+   */
+  cost?: string
   /** What the reference project actually did. Anonymised. */
   inPractice: string
 }

@@ -295,6 +295,12 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   text-transform: uppercase; color: var(--fg-subtle); padding-top: 4px;
 }
 .prow p { color: var(--fg-muted); max-width: 68ch; }
+/* the steps that bite: Bun beside the cost, the only place the mascot appears */
+.prow.cost p { display: flex; align-items: center; gap: var(--s-4); color: var(--fg); }
+.prow.cost .bun {
+  flex: none; color: var(--fg);
+  --sprite-fill: var(--rs-neutral-700); --sprite-paper: var(--fg);
+}
 @media (max-width: 640px) { .prow { grid-template-columns: 1fr; padding: var(--s-5); } }
 
 /* ---- layers / tools / checklist / items ---- */
