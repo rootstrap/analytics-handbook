@@ -11,13 +11,14 @@ import { AreaDetail } from '@/components/AreaDetail'
 import { rich } from '@/lib/rich'
 import { href, type Route } from '@/lib/router'
 
-/** Below this width the track runs top to bottom. Keep in step with views.css. */
+/**
+ * Below this width the track runs top to bottom and details open inside it. From this width
+ * up, an open detail collapses the track into the rail at its side. Keep in step with views.css.
+ */
 const VERTICAL = '(max-width: 999px)'
 const REDUCED = '(prefers-reduced-motion: reduce)'
 /** The design system's one motion: --dur and --ease in tokens.css. */
 const DUR = 240
-/** Wide, the track sticks only if it leaves at least this much viewport height below it. */
-const STICK_ROOM = 350
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
 const area = (id: string) => AREAS.find((a) => a.id === id)!
@@ -108,20 +109,13 @@ export function MapView({ route }: { route: Route }) {
   // only move them: pathLength="1" keeps the dash normalised, so a move mid-draw keeps its
   // progress, and once the class is gone there is no dash left to animate.
   const [drawing, setDrawing] = useState(true)
-  useEffect(() => {
-    const t = window.setTimeout(() => setDrawing(false), DUR + 80)
-    return () => window.clearTimeout(t)
-  }, [])
   const wireIds = useRef<Set<string> | null>(null)
   const enterUntil = useRef(new Map<string, number>())
   const canvas = useRef<HTMLDivElement>(null)
   const nodes = useRef(new Map<string, HTMLElement>())
   const [wires, setWires] = useState<Wire[]>([])
   const [size, setSize] = useState({ w: 0, h: 0 })
-  // Wide, the track sticks to the top, but only while it leaves at least STICK_ROOM pixels of
-  // viewport below it for the detail to scroll in.
-  const [stick, setStick] = useState(false)
-  const stickRef = useRef(false)
+  const stage = useRef<HTMLDivElement>(null)
   const [hot, setHot] = useState<string | null>(null)
   const detail = useRef<HTMLElement>(null)
   const pendingFocus = useRef<string | null>(null)
@@ -186,6 +180,15 @@ export function MapView({ route }: { route: Route }) {
     return () => window.clearTimeout(t)
   }, [track, shown, reduced])
   const stepIndex = currentStep ? sequence.indexOf(currentStep) : -1
+  // Wide, an open detail collapses the track into a rail at its side: the rail stays put and
+  // the detail beside it is what scrolls. Back on the map, the rail opens into the track again.
+  const railed = !vertical && open.name !== 'map'
+  const wasRailed = useRef(false)
+  useEffect(() => {
+    if (railed || !drawing) return
+    const t = window.setTimeout(() => setDrawing(false), DUR + 80)
+    return () => window.clearTimeout(t)
+  }, [railed, drawing])
   const routeKey = href(route)
   /** Links on the canvas keep the path while one is chosen. */
   const link = (r: Route) => href({ ...r, path: path?.id })
@@ -292,11 +295,8 @@ export function MapView({ route }: { route: Route }) {
     // Once their fade is over, arriving wires drop the class.
     if (out.some((w) => w.enter)) window.setTimeout(measure, DUR + 20)
     setSize({ w: R.width, h: R.height })
-    const sticks = !vertical && window.innerHeight - R.height >= STICK_ROOM
-    stickRef.current = sticks
-    setStick(sticks)
-    document.documentElement.style.setProperty('--stick-h', sticks ? `${Math.round(R.height)}px` : '0px')
-  }, [vertical, shown])
+    // railed is here so the observers below re-attach when the track comes back from the rail.
+  }, [vertical, shown, railed]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useLayoutEffect(() => {
     measure()
@@ -305,8 +305,6 @@ export function MapView({ route }: { route: Route }) {
     // web fonts arriving after first paint and re-wrapping the labels.
     const ro = new ResizeObserver(measure)
     if (canvas.current) ro.observe(canvas.current)
-    // The room left also moves with the viewport's height, which the observer cannot see.
-    window.addEventListener('resize', measure)
     nodes.current.forEach((el) => ro.observe(el))
     let alive = true
     const onFonts = () => alive && measure()
@@ -315,26 +313,28 @@ export function MapView({ route }: { route: Route }) {
     return () => {
       alive = false
       ro.disconnect()
-      window.removeEventListener('resize', measure)
       document.fonts?.removeEventListener('loadingdone', onFonts)
     }
   }, [measure])
 
   // Opening, moving or closing the detail can move nodes without resizing any of them.
-  // Then bring the detail into view. Wide, the track is sticky, so the detail goes to its top,
-  // just under the track (html's scroll-padding is the track's height): that is what a click
-  // at the top of the page needs, and what moving on from deep inside a long detail needs.
-  // Narrow, nothing is sticky and the detail comes only as far as it needs to.
+  // Then bring the right thing into view. Wide with a detail open, the rail and the detail
+  // start at the top of the screen, so every new detail is read from its first line. Back on
+  // the map from the rail, the track comes into view. Narrow, the detail opens inside the
+  // track and comes only as far as it needs to.
   useLayoutEffect(() => {
     measure()
     const key = pendingFocus.current
     pendingFocus.current = null
-    if (key) canvas.current?.querySelector<HTMLElement>(`[data-hot="${key}"]`)?.focus({ preventScroll: true })
-    if (open.name === 'map' || !detail.current) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    detail.current.scrollIntoView({ block: stickRef.current ? 'start' : 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+    if (key) stage.current?.querySelector<HTMLElement>(`[data-hot="${key}"]`)?.focus({ preventScroll: true })
+    const behavior = window.matchMedia(REDUCED).matches ? 'auto' : 'smooth'
+    const back = wasRailed.current && !railed
+    wasRailed.current = railed
+    if (railed) stage.current?.scrollIntoView({ block: 'start', behavior })
+    else if (back) canvas.current?.scrollIntoView({ block: 'nearest', behavior })
+    else if (open.name !== 'map') detail.current?.scrollIntoView({ block: 'nearest', behavior })
     // Runs once per route on purpose: everything else it reads follows from the route.
-  }, [routeKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [routeKey, railed]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // When the open node changes, the detail cross-fades and shifts 8px: along the track when
   // moving between steps (forward from the right, back from the left), up otherwise. The
@@ -404,7 +404,7 @@ export function MapView({ route }: { route: Route }) {
           : stepIndex < 0 ? last : Math.max(stepIndex - 1, 0)
       if (to === stepIndex) return
       e.preventDefault()
-      if (canvas.current?.contains(document.activeElement)) pendingFocus.current = stepKey(sequence[to].n)
+      if (document.activeElement?.closest('.canvas, .rail')) pendingFocus.current = stepKey(sequence[to].n)
       window.location.hash = link({ name: 'step', slug: sequence[to].slug })
     }
     window.addEventListener('keydown', onKey)
@@ -462,6 +462,73 @@ export function MapView({ route }: { route: Route }) {
         </div>
       </section>
     )
+
+  // The rail: the same track, collapsed to a column beside the open detail. Method sits above
+  // it and Tooling below, compact. The line runs from the first station to the last.
+  const railRows = shown.cells
+  const firstStep = railRows.findIndex((c) => c.kind === 'step')
+  const lastStep = railRows.length - 1 - [...railRows].reverse().findIndex((c) => c.kind === 'step')
+  const lineOf = (i: number) =>
+    firstStep === lastStep || i < firstStep || i > lastStep ? '' : i === firstStep ? ' from' : i === lastStep ? ' to' : ' through'
+  const railBand = (a: typeof method, cls: string) => (
+    <a
+      className={`r-band ${cls}${lit(a.id) ? '' : ' muted'}`}
+      href={link({ name: 'area', id: a.id })}
+      data-hot={a.id}
+      aria-current={here(a.id)}
+    >
+      <Tile icon={a.icon} accent={a.accent} size={24} />
+      <b>{a.title}</b>
+    </a>
+  )
+  const railEl = (
+    <nav className={`rail${currentArea?.id === 'procedure' ? ' on-procedure' : ''}`} aria-label={MAP.mapHeading}>
+      {railBand(method, 'r-method')}
+      <div className="r-track">
+        {railRows.map((c, i) => {
+          if (c.kind === 'phase') {
+            return <span key={c.phase} className={`r-phase${lineOf(i)}`}>{c.phase}</span>
+          }
+          if (c.kind === 'gate') {
+            return (
+              <a
+                key="gate"
+                className={`r-gate${lineOf(i)}${lit('gates') ? '' : ' muted'}`}
+                href={link({ name: 'area', id: gates.id })}
+                data-hot="gate"
+                aria-current={here('gate')}
+              >
+                <i className="bar" aria-hidden="true" />
+                <Tile icon={gates.icon} accent={gates.accent} size={24} />
+                <span className="lbl" aria-hidden="true">{MAP.gates.label}</span>
+                <span className="vh">{MAP.gates.sr}</span>
+              </a>
+            )
+          }
+          const st = c.step
+          return (
+            <a
+              key={st.n}
+              className={`r-step${lineOf(i)}${leaving?.has(st.n) ? ' leaving' : ''}${entering.current.has(st.n) ? ' entering' : ''}`}
+              aria-hidden={leaving?.has(st.n) || undefined}
+              tabIndex={leaving?.has(st.n) ? -1 : undefined}
+              href={link({ name: 'step', slug: st.slug })}
+              data-hot={stepKey(st.n)}
+              aria-current={currentStep === st ? 'step' : undefined}
+              title={st.title}
+            >
+              <span className="dot">{st.n}</span>
+              <span className="lbl">{st.short}</span>
+              <span className="vh">
+                , {st.title}{st.needsTool ? `, ${MAP.needsTool}` : ''}
+              </span>
+            </a>
+          )
+        })}
+      </div>
+      {railBand(tooling, 'r-tooling')}
+    </nav>
+  )
 
   const renderCell = (c: Cell) => {
     if (c.kind === 'phase') {
@@ -526,74 +593,76 @@ export function MapView({ route }: { route: Route }) {
       <h2 className="sh">{MAP.mapHeading}</h2>
       <p className="hint">{MAP.hint}</p>
 
-      <div className="stage">
-        <div
-          ref={canvas}
-          className={`canvas${hot ? ' has-hot' : ''}${currentArea?.id === 'procedure' ? ' on-procedure' : ''}${bandsLow ? ' bands-low' : ''}${stick ? ' stick' : ''}`}
-          style={canvasStyle}
-          onPointerOver={(e) => pick(e.target)}
-          onPointerLeave={() => setHot(null)}
-          onFocus={(e) => pick(e.target)}
-          onBlur={() => setHot(null)}
-        >
-          <svg className={`wires${drawing ? ' drawing' : ''}`} width={size.w} height={size.h} aria-hidden="true">
-            {wires.map((w) => (
-              <path
-                key={w.id}
-                data-w={w.id}
-                d={w.d}
-                pathLength={w.kind === 'leash' ? undefined : 1}
-                className={[
-                  'wire',
-                  w.kind,
-                  hot && w.touches.includes(hot) ? 'lit' : '',
-                  wireMuted(w) ? 'muted' : '',
-                  leaving && w.touches.some((t) => leaving.has(t.slice(5))) ? 'leaving' : '',
-                  w.enter ? 'enter' : '',
-                ].filter(Boolean).join(' ')}
-              />
-            ))}
-          </svg>
-
-          <a ref={reg('method')} className={`band cv-method${lit('method') ? '' : ' muted'}`} href={link({ name: 'area', id: method.id })} data-hot="method" aria-current={here('method')}>
-            <Tile icon={method.icon} accent={method.accent} size={40} />
-            <b>{method.title}</b>
-            <span className="blurb">{MAP.method.blurb}</span>
-            {here('method') && <Badge tone="purple">{MAP.detail.here}</Badge>}
-          </a>
-
-          {shown.cells.map((c) => {
-            const cell = renderCell(c)
-            return vertical && c === anchorCell && detailEl ? [cell, detailEl] : cell
-          })}
-
-          <a
-            ref={reg('tooling')}
-            className={`band cv-tooling${lit('tooling') ? '' : ' muted'}`}
-            href={link({ name: 'area', id: tooling.id })}
-            data-hot="tooling"
-            aria-current={here('tooling')}
+      <div ref={stage} className={`stage${railed ? ' railed' : ''}`}>
+        {railed ? railEl : (
+          <div
+            ref={canvas}
+            className={`canvas${hot ? ' has-hot' : ''}${currentArea?.id === 'procedure' ? ' on-procedure' : ''}${bandsLow ? ' bands-low' : ''}${wasRailed.current ? ' unrail' : ''}`}
+            style={canvasStyle}
+            onPointerOver={(e) => pick(e.target)}
+            onPointerLeave={() => setHot(null)}
+            onFocus={(e) => pick(e.target)}
+            onBlur={() => setHot(null)}
           >
-            <Tile icon={tooling.icon} accent={tooling.accent} size={40} />
-            <b>{tooling.title}</b>
-            <span className="blurb">{MAP.tooling.blurb}</span>
-            {here('tooling') && <Badge tone="purple">{MAP.detail.here}</Badge>}
-          </a>
+            <svg className={`wires${drawing ? ' drawing' : ''}`} width={size.w} height={size.h} aria-hidden="true">
+              {wires.map((w) => (
+                <path
+                  key={w.id}
+                  data-w={w.id}
+                  d={w.d}
+                  pathLength={w.kind === 'leash' ? undefined : 1}
+                  className={[
+                    'wire',
+                    w.kind,
+                    hot && w.touches.includes(hot) ? 'lit' : '',
+                    wireMuted(w) ? 'muted' : '',
+                    leaving && w.touches.some((t) => leaving.has(t.slice(5))) ? 'leaving' : '',
+                    w.enter ? 'enter' : '',
+                  ].filter(Boolean).join(' ')}
+                />
+              ))}
+            </svg>
 
-          <div className="cv-aside">
-            {ASIDE.map((id) => {
-              const a = area(id)
-              return (
-                <a key={id} ref={reg(id)} className={`chip${lit(id) ? '' : ' muted'}`} href={link({ name: 'area', id: a.id })} data-hot={id} title={a.blurb} aria-current={here(id)}>
-                  <Tile icon={a.icon} accent={a.accent} size={27} />
-                  <span>{a.title}</span>
-                  <span className="vh">: {a.blurb}</span>
-                  {here(id) && <Badge tone="purple">{MAP.detail.here}</Badge>}
-                </a>
-              )
+            <a ref={reg('method')} className={`band cv-method${lit('method') ? '' : ' muted'}`} href={link({ name: 'area', id: method.id })} data-hot="method" aria-current={here('method')}>
+              <Tile icon={method.icon} accent={method.accent} size={40} />
+              <b>{method.title}</b>
+              <span className="blurb">{MAP.method.blurb}</span>
+              {here('method') && <Badge tone="purple">{MAP.detail.here}</Badge>}
+            </a>
+
+            {shown.cells.map((c) => {
+              const cell = renderCell(c)
+              return vertical && c === anchorCell && detailEl ? [cell, detailEl] : cell
             })}
+
+            <a
+              ref={reg('tooling')}
+              className={`band cv-tooling${lit('tooling') ? '' : ' muted'}`}
+              href={link({ name: 'area', id: tooling.id })}
+              data-hot="tooling"
+              aria-current={here('tooling')}
+            >
+              <Tile icon={tooling.icon} accent={tooling.accent} size={40} />
+              <b>{tooling.title}</b>
+              <span className="blurb">{MAP.tooling.blurb}</span>
+              {here('tooling') && <Badge tone="purple">{MAP.detail.here}</Badge>}
+            </a>
+
+            <div className="cv-aside">
+              {ASIDE.map((id) => {
+                const a = area(id)
+                return (
+                  <a key={id} ref={reg(id)} className={`chip${lit(id) ? '' : ' muted'}`} href={link({ name: 'area', id: a.id })} data-hot={id} title={a.blurb} aria-current={here(id)}>
+                    <Tile icon={a.icon} accent={a.accent} size={27} />
+                    <span>{a.title}</span>
+                    <span className="vh">: {a.blurb}</span>
+                    {here(id) && <Badge tone="purple">{MAP.detail.here}</Badge>}
+                  </a>
+                )
+              })}
+            </div>
           </div>
-        </div>
+          )}
 
         {!(vertical && anchorCell) && detailEl}
       </div>

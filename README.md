@@ -61,9 +61,11 @@ seam. The connectors are SVG paths measured from the nodes, so the layout follow
 sentence or add a step. If this handbook ever gets generated from the delivery system itself,
 `src/data` is the seam where that plugs in.
 
-Areas and steps open on that same canvas, under the track (inside it, under the node, on a
-phone), with the open node marked. On wide screens the track sticks to the top while the detail
-scrolls under it. Left and right arrow keys move along the track; Escape closes the detail, and
+Areas and steps open on that same canvas, with the open node marked. On wide screens the track
+collapses into a rail at the left: the eleven stations in a column, Method above and Tooling
+below. The rail holds still and the detail beside it is what scrolls; going back to the map
+opens the rail into the track again. On a phone the detail opens inside the track, under its
+node. Left and right arrow keys move along the track; Escape closes the detail, and
 a second Escape leaves the chosen path. Routing is on the hash (`#/area/method`, `#/step/decide-where-the-data-lives`), so a link
 lands on its node with the track drawn around it, and the build is a plain static folder with no
 server rewrites to configure.

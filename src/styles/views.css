@@ -251,36 +251,102 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   }
 }
 
-/* wide: the track sticks to the top and the detail scrolls under it, so the track never
-   leaves the screen, as long as it leaves at least 350px of viewport below it (MapView
-   measures it and sets .stick). Focus and scrollIntoView stop below it through html's scroll padding, whose
-   height MapView keeps in --stick-h (0 when not sticky). The padding is there either way, so
-   sticking never changes the height it was measured at. Narrow: nothing is sticky. */
-@media (min-width: 1000px) {
-  html { scroll-padding-top: calc(var(--stick-h, 0px) + var(--s-4)); }
-  .canvas { background: var(--bg); padding-block: var(--s-4); }
-  .canvas.stick { position: sticky; top: 0; z-index: 5; }
+/* ---- the rail: wide, with a detail open, the track collapses to a column at the side ----
+   The rail holds still while the detail beside it scrolls; it is the only thing that does.
+   Method above, the stations, Tooling below. The line runs through the station dots, from the
+   first to the last (MapView marks the rows from / through / to). Narrow there is no rail. */
+.stage.railed {
+  display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: var(--s-10);
+  align-items: start; scroll-margin-top: var(--s-6);
 }
+.stage.railed .cv-detail { margin-top: 0; }
+.rail {
+  position: sticky; top: var(--s-6);
+  max-height: calc(100vh - 2 * var(--s-6)); overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--s-2);
+  background: var(--bg-elevated); border-radius: var(--r-lg); padding: var(--s-3);
+}
+.r-band {
+  display: flex; align-items: center; gap: var(--s-3); text-decoration: none;
+  padding: 6px 10px 6px 6px; border-radius: var(--r-md);
+  transition: background var(--dur) var(--ease);
+}
+.r-band b { font: 700 0.9375rem var(--f-display); letter-spacing: -0.02em; }
+.r-band .tile { border-radius: var(--r-sm); }
+.r-band:hover, .r-band:focus-visible, .r-band[aria-current] { background: var(--rs-neutral-700); }
+.r-band.muted, .r-gate.muted { opacity: 0.32; }
+
+.r-track { display: flex; flex-direction: column; padding: var(--s-1) 0; }
+.r-track > * { position: relative; }
+/* the line, in the dot column: 24px dots, 6px in from the row's edge */
+.r-track > .through::before, .r-track > .from::before, .r-track > .to::before {
+  content: ""; position: absolute; left: 17px; width: 2px; margin-left: -1px;
+  top: 0; bottom: 0; background: var(--line-strong);
+}
+.r-track > .from::before { top: 50%; }
+.r-track > .to::before { bottom: 50%; }
+.rail.on-procedure .r-track > *::before { background: var(--rs-accent-purple); }
+
+.r-phase {
+  padding: var(--s-3) 0 var(--s-1) 42px;
+  font: 600 0.625rem var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--fg-subtle);
+}
+.r-step {
+  display: flex; align-items: center; gap: var(--s-3); text-decoration: none;
+  padding: 4px 6px; border-radius: var(--r-sm); min-height: 32px;
+  transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.r-step .dot {
+  position: relative; z-index: 1; flex: none;
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--rs-neutral-700); font: 600 0.625rem var(--f-mono); color: var(--fg);
+}
+.r-step .lbl { font: 500 0.8125rem/1.25 var(--f-body); color: var(--fg-muted); }
+.r-step:hover, .r-step:focus-visible { background: var(--rs-neutral-700); }
+.r-step:hover .lbl, .r-step:focus-visible .lbl, .r-step[aria-current] .lbl { color: var(--fg); }
+.r-step[aria-current] .dot { background: var(--rs-accent-purple); color: var(--ink); }
+
+/* the gate in the rail: a barrier straight across, not a station */
+.r-gate {
+  display: flex; align-items: center; gap: var(--s-2); text-decoration: none;
+  margin: var(--s-2) 0; padding: 2px 6px; min-height: 28px;
+}
+.r-gate .bar {
+  position: absolute; left: -12px; right: -12px; top: 50%; height: 4px; margin-top: -2px;
+  background: var(--rs-accent-purple);
+}
+.r-gate .tile { position: relative; z-index: 1; border-radius: var(--r-xs); }
+.r-gate .lbl {
+  position: relative; z-index: 1; padding: 2px 6px; border-radius: var(--r-pill);
+  background: var(--bg-elevated); white-space: nowrap;
+  font: 600 0.625rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--fg-muted); transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.r-gate:hover .lbl, .r-gate:focus-visible .lbl { background: var(--rs-neutral-700); color: var(--fg); }
+.r-gate[aria-current] .lbl { background: var(--rs-accent-purple); color: var(--ink); }
 
 /* ---- motion: 240ms, the one ease, nothing bounces, nothing moves the page by itself ----
    Connectors draw in once on first paint (pathLength="1" makes the dash the whole wire).
    When a path rebuilds the track, leaving steps and their wires fade out, then arriving ones
    fade in. Under reduced motion none of this runs and everything is simply there. */
-.cv-step.leaving, .wire.leaving { opacity: 0; pointer-events: none; }
+.cv-step.leaving, .r-step.leaving, .wire.leaving { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .wires.drawing .wire:not(.leash) {
     stroke-dasharray: 1; stroke-dashoffset: 1;
     animation: wire-draw var(--dur) var(--ease) forwards;
   }
   .wires.drawing .wire.leash, .wire.enter { animation: wire-in var(--dur) var(--ease) both; }
-  .cv-step.entering { animation: node-in var(--dur) var(--ease) both; }
+  .cv-step.entering, .r-step.entering { animation: node-in var(--dur) var(--ease) both; }
+  /* the track and the rail turn into each other with a fade */
+  .rail, .canvas.unrail { animation: node-in var(--dur) var(--ease) both; }
 }
 @keyframes wire-draw { to { stroke-dashoffset: 0; } }
 @keyframes wire-in { from { opacity: 0; } }
 @keyframes node-in { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .canvas *, .canvas .wire { transition: none !important; animation: none !important; }
+  .canvas, .canvas *, .rail, .rail * { transition: none !important; animation: none !important; }
 }
 
 /* ---- step panel ---- */
