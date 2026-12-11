@@ -66,7 +66,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   padding: 7px 8px; border-radius: var(--r-sm); color: var(--fg-muted);
   font: 500 0.875rem var(--f-body); transition: all var(--dur) var(--ease);
 }
-.dphase a:hover { background: rgba(255, 255, 255, 0.06); color: var(--fg); }
+.dphase a:hover { background: var(--rs-neutral-700); color: var(--fg); }
 .dphase em {
   font: 600 0.6875rem var(--f-mono); font-style: normal; color: var(--fg-subtle);
   width: 20px; flex: none;
@@ -90,6 +90,10 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 }
 
 .canvas {
+  /* what the canvas is made of: --surface is its own ground, --well what is sunk into it.
+     Wide, the canvas is a raised panel like the rail, with lanes and dots sunk into it.
+     Narrow, the detail opens inside it, so it stays on the shell and its parts are raised. */
+  --surface: var(--bg); --well: var(--bg-elevated);
   position: relative; display: grid;
   grid-template-columns: var(--cols);
   grid-template-rows: auto 32px auto auto 40px auto auto;
@@ -111,7 +115,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 /* bands: Method and Tooling */
 .band {
   display: flex; align-items: center; gap: var(--s-4); text-decoration: none;
-  background: var(--bg-elevated); border-radius: var(--r-lg);
+  background: var(--well); border-radius: var(--r-lg);
   padding: var(--s-3) var(--s-5) var(--s-3) var(--s-3);
   transition: background var(--dur) var(--ease);
 }
@@ -141,7 +145,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 }
 .cv-step .dot {
   width: 32px; height: 32px; border-radius: 50%; flex: none;
-  display: grid; place-items: center; background: var(--bg-elevated);
+  display: grid; place-items: center; background: var(--well);
   font: 600 0.6875rem var(--f-mono); color: var(--fg);
   transition: background var(--dur) var(--ease);
 }
@@ -166,7 +170,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   border-radius: 3px; background: var(--rs-accent-purple);
 }
 .cv-gate .lbl {
-  position: relative; padding: 0 4px; background: var(--bg); white-space: nowrap;
+  position: relative; padding: 0 4px; background: var(--surface); white-space: nowrap;
   font: 600 0.625rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--fg-muted); transition: color var(--dur) var(--ease);
 }
@@ -180,7 +184,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 }
 .chip {
   display: inline-flex; align-items: center; gap: var(--s-2); text-decoration: none;
-  padding: 4px 12px 4px 4px; border-radius: var(--r-md); background: var(--bg-elevated);
+  padding: 4px 12px 4px 4px; border-radius: var(--r-md); background: var(--well);
   font: 600 0.8125rem var(--f-body); color: var(--fg-muted);
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
@@ -247,7 +251,14 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   .canvas > .cv-detail { z-index: 3; }
   .cv-detail {
     grid-column: 1 / -1; grid-row: var(--r);
-    margin: var(--s-2) 0; padding: var(--s-4) 0 var(--s-6); background: var(--bg);
+    margin: var(--s-2) 0; padding: var(--s-4) 0 var(--s-6); background: var(--surface);
+  }
+}
+
+@media (min-width: 1000px) {
+  .canvas {
+    --surface: var(--bg-elevated); --well: var(--bg-elevated-2);
+    background: var(--surface); border-radius: var(--r-lg); padding: var(--s-6);
   }
 }
 
@@ -261,14 +272,15 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 }
 .stage.railed .cv-detail { margin-top: 0; }
 .rail {
+  --surface: var(--bg-elevated); --well: var(--bg-elevated-2);
   position: sticky; top: var(--s-6);
   max-height: calc(100vh - 2 * var(--s-6)); overflow-y: auto;
   display: flex; flex-direction: column; gap: var(--s-2);
-  background: var(--bg-elevated); border-radius: var(--r-lg); padding: var(--s-3);
+  background: var(--surface); border-radius: var(--r-lg); padding: var(--s-3);
 }
 .r-band {
   display: flex; align-items: center; gap: var(--s-3); text-decoration: none;
-  padding: 6px 10px 6px 6px; border-radius: var(--r-md);
+  padding: 6px 10px 6px 6px; border-radius: var(--r-md); background: var(--well);
   transition: background var(--dur) var(--ease);
 }
 .r-band b { font: 700 0.9375rem var(--f-display); letter-spacing: -0.02em; }
@@ -300,10 +312,11 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .r-step .dot {
   position: relative; z-index: 1; flex: none;
   width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--rs-neutral-700); font: 600 0.625rem var(--f-mono); color: var(--fg);
+  background: var(--well); font: 600 0.625rem var(--f-mono); color: var(--fg);
+  transition: background var(--dur) var(--ease);
 }
 .r-step .lbl { font: 500 0.8125rem/1.25 var(--f-body); color: var(--fg-muted); }
-.r-step:hover, .r-step:focus-visible { background: var(--rs-neutral-700); }
+.r-step:hover .dot, .r-step:focus-visible .dot { background: var(--rs-neutral-700); }
 .r-step:hover .lbl, .r-step:focus-visible .lbl, .r-step[aria-current] .lbl { color: var(--fg); }
 .r-step[aria-current] .dot { background: var(--rs-accent-purple); color: var(--ink); }
 
@@ -319,7 +332,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .r-gate .tile { position: relative; z-index: 1; border-radius: var(--r-xs); }
 .r-gate .lbl {
   position: relative; z-index: 1; padding: 2px 6px; border-radius: var(--r-pill);
-  background: var(--bg-elevated); white-space: nowrap;
+  background: var(--surface); white-space: nowrap;
   font: 600 0.625rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--fg-muted); transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
@@ -417,7 +430,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .next a { display: grid; gap: 2px; text-decoration: none;
   background: var(--bg-elevated); border-radius: var(--r-md); padding: var(--s-4) var(--s-5);
   transition: background var(--dur) var(--ease); }
-.next a:hover { background: #2b2b2c; }
+.next a:hover { background: var(--rs-neutral-700); }
 .next em { font: 600 0.625rem var(--f-mono); font-style: normal; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--accent); }
 .next b { font: 700 1rem var(--f-display); letter-spacing: -0.01em; }

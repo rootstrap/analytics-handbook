@@ -37,6 +37,11 @@
   --bg: var(--rs-neutral-900);
   --bg-elevated: var(--rs-neutral-800);
   --bg-elevated-2: #1c1c1e;
+  /* Three layers, no borders and no shadows between them:
+       --bg             the shell: page, header, the ground everything sits on
+       --bg-elevated    raised: the canvas and the rail, cards, panels
+       --bg-elevated-2  sunk into a raised surface: lanes, station dots, inset rows
+     A hover is one step up from whatever the surface is: --rs-neutral-700. */
   --fg: var(--rs-white);
   --fg-muted: var(--rs-neutral-400);
   --fg-subtle: var(--rs-neutral-500);
