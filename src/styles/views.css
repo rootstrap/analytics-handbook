@@ -156,6 +156,10 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .cv-step:hover .dot, .cv-step:focus-visible .dot { background: var(--rs-neutral-700); }
 .cv-step:hover .lbl, .cv-step:focus-visible .lbl { color: var(--fg); }
 .cv-step[aria-current] .dot { background: var(--rs-accent-purple); color: var(--ink); }
+/* every station looks pressable at rest: a 1px ring on its dot, on the track and on the rail.
+   Hover and the current station keep their fills; the current ring takes the fill's colour. */
+.cv-step .dot, .r-step .dot { border: 1px solid var(--line-strong); }
+.cv-step[aria-current] .dot, .r-step[aria-current] .dot { border-color: var(--rs-accent-purple); }
 .cv-step[aria-current] .lbl { color: var(--fg); }
 
 /* the gate barrier: across the track, on the seam */
