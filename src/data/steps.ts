@@ -13,7 +13,7 @@ export const STEPS: Step[] = [
   {
     n: '02', slug: 'write-down-what-we-measure', title: 'Write Down What We Measure', short: 'Write It Down', phase: 'Plan',
     actors: ['rootshift', 'operator'], needsTool: false,
-    what: 'The intake loop drafts one contract: six to ten metrics, the event catalog, and the list of what is never tracked.',
+    what: 'The intake loop drafts one contract: five or six metrics, the event catalog, and the list of what is never tracked.',
     why: 'It is Ground Truth, not a deliverable bolted on at the end. Drafting it while the product is still being understood is what makes metrics answer real questions instead of describing screens. One artifact, never one file per metric, because a plan read in fragments is a plan nobody reads.',
     inPractice: 'Eight metrics for v1, each with its question, definition, chart shape, owner, confidence, and what to do if the number halves. Around forty capabilities swept, and most got "no metric, and here is why". Never-tracked is written at field level with a stand-in for each.',
   },

@@ -43,7 +43,6 @@ export const OPEN_ITEMS: OpenItem[] = [
   { title: 'No path for products instrumented before this existed', tone: 'pink', label: 'Open', body: 'There is no defined sequence for mapping existing analytics onto this flow. Explicitly not prioritised, which is a fine answer as long as nobody assumes the path exists and improvises one.' },
   { title: 'Amplitude can be planned for, but not verified', tone: 'pink', label: 'Open', body: 'A plug without an adapter. Writing the five read operations is the only thing between a team on Amplitude and the complete procedure.' },
   { title: 'When is the contract created?', tone: 'pink', label: 'Open', body: 'The code is unambiguous: the intake loop drafts it, where the project config opts in. A recent session described it being created when the Explorer is opened. Either the behaviour changed, or that project enabled analytics after its Ground Truth already existed, which is a different entry point this handbook does not yet cover.' },
-  { title: 'Events grouped by section, already true by capability?', tone: 'pink', label: 'Open', body: 'The registry is one flat catalog, but every event is declared by the capability that fires it, and the Explorer joins the two on the capability’s page. Grouping by product section would be a third cut on top of that, so it is worth asking whether the capability view already answers the ask.' },
 ]
 
 export const PATHS: PathOption[] = [

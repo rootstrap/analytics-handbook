@@ -20,7 +20,7 @@ export const AREAS: Area[] = [
         heading: 'The Short Version',
         body: [
           'Analytics is **opt-in per project**. One line turns it on, and nothing downstream exists until it does.',
-          'When it is on, a **measurement contract** becomes part of the Ground Truth from intake: six to ten metrics, the events that make them computable, and what must never be tracked.',
+          'When it is on, a **measurement contract** becomes part of the Ground Truth from intake: five or six metrics, the events that make them computable, and what must never be tracked.',
           'A person approves it. From there each feature **declares the events it fires**, the tracking code lands at that feature’s close, and QA proves in the tool that the event actually arrived.',
           'The method **never names a vendor**. Metrics carry abstract chart shapes, and everything specific to your analytics tool lives in two files.',
           'Today only **one tool** has both files. Another can be planned and instrumented but not verified.',
@@ -29,7 +29,7 @@ export const AREAS: Area[] = [
       {
         heading: 'Three jobs',
         body: [
-          '**Job A, metrics.** From what the product is for, to six or ten metrics that answer real questions. Each one carries the question it answers in the client’s own words, a definition precise enough to argue with, an abstract chart shape, an owner, a confidence level, and what to do if the number halves.',
+          '**Job A, metrics.** From what the product is for, to five or six metrics that answer real questions. Each one carries the question it answers in the client’s own words, a definition precise enough to argue with, an abstract chart shape, an owner, a confidence level, and what to do if the number halves.',
           '**Job B, journeys.** The flows a person actually takes, step by step, so a metric can name the step it measures. Skipping this is survivable and has a cost: see what the reference project learned.',
           '**Job C, instrumentation.** From metrics and journeys to an event registry: what fires, where from, with which properties, and the field-level list of what is never sent.',
         ],
