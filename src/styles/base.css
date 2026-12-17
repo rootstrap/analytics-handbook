@@ -94,6 +94,9 @@ code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 }
 .dk-areas i { width: 18px; height: 18px; border-radius: 5px; flex: none; }
 .dk-areas a[aria-current] { background: var(--surface-2); color: var(--fg); }
+/* hover: the row's ground goes up one surface. The open step stays lime */
+.dk-step:not([aria-current]):hover { --row: var(--surface-2); background: var(--row); }
+.dk-areas a:hover { background: var(--surface-2); }
 
 @media (min-width: 1000px) {
   .dock {
@@ -146,6 +149,17 @@ code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 
 /* --- tile: a solid accent square holding a sprite --- */
 .tile { border-radius: var(--r-md); display: grid; place-items: center; flex: none; }
+
+/* Motion: 240ms on the one ease, and only for people who have not asked for less.
+   Tiles rise 3px on hover, nothing else; dock rows and chips ease their ground; a new stage
+   fades in over 160ms while the dock, outside it, holds still. */
+@media (prefers-reduced-motion: no-preference) {
+  .tile-area { transition: transform var(--dur) var(--ease); }
+  .tile-area:hover, .tile-area:focus-visible { transform: translateY(-3px); }
+  .dk-step, .dk-step .n, .dk-areas a { transition: background var(--dur) var(--ease); }
+  .stage-in { animation: stage-in 160ms var(--ease) both; }
+}
+@keyframes stage-in { from { opacity: 0; } }
 
 /* Reduced motion: every transition and animation on the site becomes instant. Nothing is
    hidden behind motion, so nothing goes missing. */

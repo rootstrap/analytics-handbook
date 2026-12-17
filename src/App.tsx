@@ -28,7 +28,8 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [key])
 
-  // Escape closes the stage, then the path. Left and right move along the steps.
+  // Escape closes the stage, then the path. With a step open, up and down (and left and right)
+  // move to the previous and next step, on the chosen path if there is one.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
@@ -39,9 +40,9 @@ export default function App() {
         else if (path) window.location.hash = '#/'
         return
       }
-      if (!currentStep || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return
-      const i = sequence.indexOf(currentStep)
-      const to = sequence[e.key === 'ArrowRight' ? i + 1 : i - 1]
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+      if (!currentStep || !step) return
+      const to = sequence[sequence.indexOf(currentStep) + step]
       if (!to) return
       e.preventDefault()
       window.location.hash = link(to.slug)
@@ -54,15 +55,18 @@ export default function App() {
     <div className="shell">
       <Dock route={route} />
       <main className="stage-wrap">
-        {open.name === 'map' ? (
-          <MapView route={route} />
-        ) : currentStep ? (
-          <StepView step={currentStep} sequence={sequence} link={(s) => link(s.slug)} close={closeHref} />
-        ) : currentArea ? (
-          <AreaView area={currentArea} link={(a) => href({ name: 'area', id: a.id, path: path?.id })} close={closeHref} />
-        ) : (
-          <div className="stage"><p className="lede" id="detail-title">{MAP.detail.notFound}</p></div>
-        )}
+        {/* keyed by what is open, so each new stage fades in; the dock is outside and holds still */}
+        <div className="stage-in" key={key}>
+          {open.name === 'map' ? (
+            <MapView route={route} />
+          ) : currentStep ? (
+            <StepView step={currentStep} sequence={sequence} link={(s) => link(s.slug)} close={closeHref} />
+          ) : currentArea ? (
+            <AreaView area={currentArea} link={(a) => href({ name: 'area', id: a.id, path: path?.id })} close={closeHref} />
+          ) : (
+            <div className="stage"><p className="lede">{MAP.detail.notFound}</p></div>
+          )}
+        </div>
         <footer className="foot">
           <span>Analytics Handbook · Rootstrap</span>
           <span>made with love by Jasu</span>

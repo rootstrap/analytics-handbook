@@ -1,9 +1,9 @@
 # Interaction brief
 
-The first pass organised the information well and is dull to use. This brief says what to build
-instead. Read it before touching components.
+The first pass organised the information well and is dull to use. This brief says what was
+built instead, and why. Read it before touching components.
 
-## What is wrong now, precisely
+## What was wrong with the first pass
 
 1. **The map is not a map.** It is a vertical stack of cards. There is no spatial relationship
    between the four phases, no visible connection between Tooling and the five steps it feeds,
@@ -19,84 +19,81 @@ instead. Read it before touching components.
 
 ## What to build
 
-### Level 0, the map: one canvas, no scroll
+The site reads as an application, not a document. The whole change is one move, and the rest
+follows from it: **the map is not a section of the page, it is a dock fixed at the left; to its
+right is a stage that scrolls and changes.** The dock never moves. It is orientation and
+navigation at once.
 
-A single screen that holds the whole system, drawn as a diagram rather than stacked as cards.
-Think of a track, not a list.
+### The dock is the map
 
-- **A horizontal track** of the eleven steps, grouped under the four phases. Each step is a node
-  on the track with its number and a short label.
-- **The Method sits above** the track as a band, with connectors dropping into every phase: it
-  governs all of them.
-- **Tooling sits below**, with connectors rising into exactly the five tool-dependent steps
-  (04, 05, 08, 09, 10) and nowhere else. The asymmetry is the point and should be visible
-  without reading a word.
-- **The two gates are a barrier on the seam** between Set Up and Build, drawn across the track,
-  not a pill beside it. You can see that everything has to pass through them.
-- **Example and State** are not on the canvas. They sit in the header with the other areas:
-  they are reference, not part of the procedure, and a node hanging off the track said otherwise.
+From 1000px up the dock is fixed at the left, 344px wide, 20px from the edges of the window, on
+`--surface-1` against the page's `--surface-0`, with no border and no shadow. Top to bottom:
 
-Draw the connectors as SVG paths behind the nodes. On hover of a step, light the connectors that
-touch it and dim the rest. That single behaviour teaches the dependency structure better than any
-paragraph on the page.
+- **Where you are.** "Section", and under it the open area, or "Start here" on the landing. With
+  a step open it reads "Section · <phase>" over "Procedure". This is the only place that says
+  where you are: the stage has no breadcrumb.
+- **The eleven steps**, down the dock, grouped under the four phases, a 1px guide running behind
+  their numbers. A step is normal, open (lime with its own ink, semibold) or dimmed (.42): three
+  states that read without relying on colour.
+- **The two gates, a barrier across the list** between 06 and 07: a purple rule and "2 Gates,
+  nothing passes unchecked". It is not a step and cannot be clicked like one.
+- **The areas** Method, Tooling, Example and State, under a rule.
 
-At phone width the canvas becomes a vertical track with the same connectors, not a different
-layout and not a card list.
+Only the list of steps may scroll inside the dock, and at 1440×900 it does not need to.
 
-### The paths re-route, they do not dim
+Below 1000px the dock is a bar at the top: where you are, and a button that opens the steps as
+a panel. The stage takes the full width. 344px of dock does not belong on a phone.
 
-Choosing "I am verifying events" rebuilds the track to the steps that path contains, animates the
-others out, and moves the detail to the first step of the path. Choosing again restores the full
-track. The guidance line stays, but it is the smaller half of the behaviour.
+### The landing
 
-### Levels 1 and 2 live on the same canvas
+The stage opens on a top bar (the lime eyebrow, and a lime pill that starts at step 01), the
+title at hero size, a short lede, and the six areas as tiles, each one its own colour, whole,
+with neutral-900 text. Under them, the paths.
 
-Do not navigate away from the map to read a step. Selecting a node opens its detail without
-leaving the canvas, and the track stays on screen with the current node marked. Moving to the
-next step cross-fades the detail, it does not reload a page.
+### The paths dim the dock
 
-On a wide screen (1000px and up) the track turns into a rail when a node opens:
+Choosing what you are here to do keeps you on the landing and dims, in the dock, the steps that
+path does not touch, and the areas it does not need. Choosing it again clears it. Its guidance
+line appears under the paths, and the start pill starts at the path's first step.
 
-- **The map view is the horizontal track**, the protagonist, with nothing open.
-- **Opening a step or an area collapses the track into a rail** fixed at the left, about 240px
-  wide, that does not scroll. The eleven stations run down it with the current one marked, all
-  of them clickable, Method compact above them and Tooling compact below, the gate a bar
-  straight across.
-- **The detail takes the main area to the right and is the only thing that scrolls.** It
-  starts at the top of the screen, beside the rail, never under the track.
-- **Going back to the map** (Escape, or the map link) opens the rail into the horizontal track
-  again.
+The first pass dimmed too, and that was the problem with it: it greyed out a page you then
+scrolled past. Dimming the dock is different because the dock is always on screen. The filter
+is seen on the map, not in a list somewhere else.
 
-Below 1000px there is no rail: the canvas is the vertical track, and the detail opens inside it,
-right under its node.
+### Levels 1 and 2 open on the stage, beside the dock
 
-The detail goes beside the track, not under it, on purpose. Under the track it meant a long
-empty stretch between the node you clicked and what it opened, and a page that read like a
-document stacked top to bottom. The rail keeps the whole procedure in view while you read one
-step of it.
+Selecting a step or an area replaces the stage; the dock stays where it is with that step or
+area marked. A stage starts at its top, and only the stage scrolls: the dock does not move by a
+pixel.
 
-- Left and right arrow keys move along the track, on the rail as on the map.
-- The URL still updates (`#/step/...`) so a link to a step works, and lands with the rail drawn.
-- An area node opens the same way, with its longer level-1 content.
-- The header says where you are: the open step or area, and the chosen path as a chip.
+- **A step's stage:** its place in the procedure and a pill to the next step, its phase, the
+  title, who carries it, What and Why side by side, and for the five tool-dependent steps a sky
+  pill and callout naming the file that covers them (the plug for 04, 05, 08 and 09, the adapter
+  for 10). Then the cost with Bun where there is one, and In practice.
+- **An area's stage:** the same anatomy, then the area's content.
+- Up and down (and left and right) move to the previous and next step, on the chosen path if
+  there is one. Escape goes back to the landing, and a second Escape clears the path.
+- The URL still updates (`#/step/...`), so a link to a step opens with that step lit in the dock.
 
-This is the main change: one canvas you move around inside, not four pages you navigate between.
+This is the main change: a frame that holds still and a stage that changes, not a page stacked
+top to bottom.
 
 ### Motion, within the design system's limits
 
 The source system says motion is restrained: `240ms`, `cubic-bezier(0.22, 1, 0.36, 1)`, and never
 bouncy, never parallax, never scroll-jacking. Within that:
 
-- Connectors draw in once on first paint, using `stroke-dasharray` and `stroke-dashoffset`.
-- The detail panel cross-fades and shifts 8px when the selected node changes.
-- Nodes lift on hover by a background step only, no scale transforms.
+- A tile rises 3px on hover. No shadow, no scale.
+- A step in the dock takes `--surface-2` as its ground on hover.
+- A new stage fades in over 160ms. The dock takes no part in it, and that is the point: what
+  holds still is what says the dock is the frame.
 - Respect `prefers-reduced-motion`: everything above becomes instant, nothing breaks.
 
 ### Give the sprites a job
 
 Bun marks the steps that bite. A step can carry a `cost`: one sentence on what it costs when
 that step goes wrong, taken from the step's own copy and never written fresh. When a step has
-one, its panel shows a row, *If it goes wrong*, with Bun beside the sentence, inside the panel
+one, its stage shows a block, *If it goes wrong*, with Bun beside the sentence, inside the block
 and not floating over it. Steps without a cost show nothing. This is the only place on the
 site the mascot appears.
 
@@ -109,9 +106,8 @@ Five steps have a cost today, each sentence lifted from that step's own copy:
 - **10**, a record read too early is a false alarm that costs a developer a day. (This one
   comes from the step's tool note rather than its why.)
 
-Those five are exactly the five tool-dependent steps. The track already says so without a
-word: they are the steps Tooling's connectors rise into. Nothing extra is drawn on the track
-to repeat it.
+Those five are exactly the five tool-dependent steps, and their stages already say so with the
+sky pill and callout. Bun does not repeat it.
 
 The three options first proposed here were dropped:
 
@@ -119,8 +115,8 @@ The three options first proposed here were dropped:
   that everything passes through it. Animating it on every crossing adds motion that carries
   no new information, which is the restrained motion rule's opposite.
 - **A sprite on every step node, the current one in colour.** Eleven more marks on a dense
-  track compete with the numbers and labels, and the purple dot already says where you are.
-  Two markers for one fact.
+  list compete with the numbers and titles, and the open step is already marked. Two markers
+  for one fact.
 - **Bun once per session in a corner, saying the one thing worth knowing.** A floating mascot
   is detached from the content it talks about, interrupts, and needs a line per screen that
   would either repeat the page or be invented. That is an ornament with a speech bubble.
@@ -130,11 +126,14 @@ holds, appears only where it is true, and sits next to the words it is about.
 
 ## What must not change
 
-- **The design system.** Dark by default on `#191a1b`, cards on `#242425` with no border and no
-  shadow, the one chartreuse accent, Poppins Title Case headings, Inter body. The tokens are in
-  `src/styles/tokens.css` with their source names.
-- **Badges.** One shape, solid fill, ink text, never an opacity. Four meanings only: purple for
-  where you are and what a step needs, green for complete, sky for partial, pink for missing.
+- **The design system.** Dark, as a staircase of three surfaces with no border and no shadow
+  between them: the page on `#0e0e0f` (a step below the system's darkest, recorded in the
+  README), the dock and bars on `#191a1b`, cards on `#242425`. The one chartreuse accent,
+  Poppins Title Case headings, Inter body, and seven type sizes and no others. The tokens are in
+  `src/styles/tokens.css`, the `--rs-*` ones with their source names.
+- **Badges and pills.** One shape, solid fill, never an opacity. Four meanings only: purple for
+  what a step needs, green for complete, sky for partial and for what depends on your tool, pink
+  for missing. Where you are is the one lime row in the dock, with lime's own ink.
 - **Content as data.** Everything readable lives in `src/data`. Correcting a sentence or adding a
   step must never mean editing a component.
 - **The anonymisation.** No names, no decision identifiers, no project identifiers, no internal
@@ -145,19 +144,22 @@ holds, appears only where it is true, and sits next to the words it is about.
 
 ## Order of work
 
-1. Rebuild Level 0 as the canvas with connectors and the gate barrier. Everything else depends
-   on it.
-2. Move the step and area detail onto that canvas, with keyboard navigation.
-3. Make the paths re-route instead of dim.
-4. Add the motion, with the reduced-motion fallback.
-5. Give the sprites their job: Bun marks the steps that bite.
+1. Tokens: the staircase of surfaces and the seven-step type scale.
+2. The dock, replacing the header.
+3. The landing stage, without the horizontal track.
+4. The stage of a step.
+5. The stage of an area, and every stage from 390 to 1440.
+6. Motion, and these documents.
 
 Each of those is shippable on its own. Do not do them all in one commit.
 
 ## Checks before you call any of it done
 
-- `npm run typecheck` and `npm run build` are clean.
-- No horizontal scroll at 390px.
-- Tab reaches every node and the focus ring is visible on the dark ground.
+- `npm run typecheck` and `npm run build` are clean, and the browser console has no errors.
+- No horizontal scroll at 390, 768, 1000, 1280 or 1440px.
+- At 1440×900 the whole dock is visible without scrolling, all eleven steps included.
+- With a step open, scrolling the stage does not move the dock by a pixel.
+- Tab reaches every step and area and the focus ring is visible on the dark ground.
 - With `prefers-reduced-motion: reduce`, nothing animates and nothing is missing.
-- A link straight to `#/step/prove-the-event-arrived` lands on that step with the track drawn.
+- A link straight to `#/step/prove-the-event-arrived` opens that step, lit in the dock.
+- Neutral-900 text on each of the six tile colours, and the lime ink on lime, are above 4.5:1.
