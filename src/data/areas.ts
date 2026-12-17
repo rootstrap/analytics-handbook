@@ -11,6 +11,12 @@ export const AREAS: Area[] = [
       'The part that is true on every project, for every tool, forever. It lives as a skill in the repository, and the rule that shapes all of it is that the core never names a vendor.',
     sections: [
       {
+        heading: 'The Operator',
+        body: [
+          '**The Operator** is whoever owns the product decision on that project. On one project that is the product manager, on another the product owner, on another a designer carrying the product owner’s hat, on another the tech lead. It is a role in this procedure, not a job title. Where this handbook says the Operator decides or approves, it means that person, whatever their title is.',
+        ],
+      },
+      {
         heading: 'The Short Version',
         body: [
           'Analytics is **opt-in per project**. One line turns it on, and nothing downstream exists until it does.',

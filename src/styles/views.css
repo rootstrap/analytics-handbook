@@ -112,6 +112,13 @@ h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 200px;
   background: var(--surface-2); color: var(--fg); font: 500 var(--t-meta) var(--f-body);
 }
+/* who carries the step. The agent reads apart from the people: what the agent drafts and what a
+   person decides is the most important reading on the page */
+.actors { display: contents; list-style: none; }
+.actors li { display: inline-flex; align-items: center; gap: var(--s-2); }
+.chip.actor { color: var(--fg-muted); }
+.chip.actor.agent { color: var(--rs-primary-500); }
+.actors .then { color: var(--fg-subtle); font: 500 var(--t-meta) var(--f-body); }
 /* sky: what depends on the tool. Its text is neutral-900, never the lime ink */
 .chip.sky { background: var(--rs-accent-sky); color: var(--rs-neutral-900); font-weight: 600; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: var(--s-10); }

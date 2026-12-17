@@ -1,4 +1,7 @@
 export type AccentName = 'green' | 'pink' | 'purple' | 'sky' | 'turquoise' | 'yellow-soft'
+/** Who carries a step. The Operator is a role in the procedure, not a job title: see Method. */
+export type Actor = 'rootshift' | 'operator' | 'engineer' | 'qa'
+
 export type BadgeTone = 'purple' | 'green' | 'sky' | 'pink' | 'lime' | 'quiet'
 
 export interface Area {
@@ -19,8 +22,8 @@ export interface Step {
   /** A two- or three-word label for the node on the map. */
   short: string
   phase: 'Plan' | 'Set Up' | 'Build' | 'Prove & Keep'
-  /** Who carries the step. */
-  who: string
+  /** Who carries the step: one or two, in order. First who produces it, then who decides. */
+  actors: Actor[]
   /** Does it need to know which analytics tool the project uses? */
   needsTool: boolean
   what: string

@@ -1,4 +1,4 @@
-import type { Step } from './types'
+import type { Actor, Step } from './types'
 
 /** Everything readable on level 0. The layout reads the shape from steps.ts and areas.ts. */
 export const MAP = {
@@ -31,7 +31,8 @@ export const MAP = {
   step: {
     kicker: (n: string, total: number) => `The procedure · Step ${n} of ${total}`,
     phase: (name: string, i: number, total: number) => `${name} · Phase ${i} of ${total}`,
-    who: (who: string) => `Who: ${who}`,
+    actors: 'Who carries it',
+    actor: { rootshift: 'Rootshift', operator: 'The Operator', engineer: 'The Engineer', qa: 'QA' } as Record<Actor, string>,
     /**
      * Which of the tool's two files covers each tool-dependent step, as tools.ts has it: the
      * plug's checklist unblocks 05, 08 and 09 and step 04 reads the plug; step 10 reads the

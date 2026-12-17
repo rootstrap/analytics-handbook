@@ -38,7 +38,14 @@ export function StepView({ step, sequence, link, close }: Props) {
       <h1 className="stage-title" id="stage-title">{step.title}</h1>
 
       <div className="chips">
-        <span className="chip">{D.who(step.who)}</span>
+        <ul className="actors" aria-label={D.actors}>
+          {step.actors.map((a, i) => (
+            <li key={a}>
+              {i > 0 && <span className="then" aria-hidden="true">→</span>}
+              <span className={`chip actor ${a === 'rootshift' ? 'agent' : ''}`}>{D.actor[a]}</span>
+            </li>
+          ))}
+        </ul>
         {file && <span className="chip sky">{D.needs(file)}</span>}
       </div>
 
