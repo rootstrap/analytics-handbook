@@ -12,7 +12,8 @@ export interface Area {
   accent: AccentName
   /** Level 1: why this area exists and what it holds. */
   intro: string
-  sections: { heading: string; body: string[] }[]
+  /** Prose, or numbered blocks read in order. */
+  sections: { heading: string; body?: string[]; blocks?: { title: string; body: string }[] }[]
 }
 
 export interface Step {

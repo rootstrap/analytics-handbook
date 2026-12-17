@@ -37,7 +37,18 @@ export function AreaView({ area, link, close }: { area: Area; link: (a: Area) =>
       {area.sections.map((s) => (
         <section key={s.heading}>
           <h2 className="section">{s.heading}</h2>
-          <div className="prose">{s.body.map((b, i) => <p key={i}>{rich(b)}</p>)}</div>
+          {s.body && <div className="prose">{s.body.map((b, i) => <p key={i}>{rich(b)}</p>)}</div>}
+          {s.blocks && (
+            <ol className="numbered">
+              {s.blocks.map((b, i) => (
+                <li key={b.title} className="block">
+                  <span className="kicker">{String(i + 1).padStart(2, '0')}</span>
+                  <h3>{b.title}</h3>
+                  <p>{rich(b.body)}</p>
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
       ))}
 

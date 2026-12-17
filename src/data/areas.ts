@@ -75,7 +75,19 @@ export const AREAS: Area[] = [
     accent: 'sky',
     intro:
       'The method never names a vendor. Everything tool-specific lives in two files, which is why adding a tool is a bounded job rather than a rewrite. Four of the eleven steps read the plug; one reads the adapter.',
-    sections: [],
+    sections: [
+      {
+        heading: 'Starting on a Project',
+        blocks: [
+          { title: 'The agent drafts, you approve', body: 'The skill reads the repository and drafts five or six candidate metrics with the events behind them. Your job is to approve or adjust that draft, not to write it from nothing. Almost everything that follows is a review, which is why eleven steps is less work than it sounds.' },
+          { title: 'Which tool, and why', body: 'Mixpanel is the recommended default: its connector already exists in the delivery system and its verification path is already built, so a project that picks it starts with both files written and all eleven steps available. Amplitude is the alternative, with the gap described below. Anything else needs a plug and an adapter written first.' },
+          { title: 'Creating the account', body: 'The account is created on our side, with its data region set to the United States for data policy and compliance, and the client is handed admin once it is set up. Region is fixed at creation, so this is a decision rather than a setting: moving it later is a migration.' },
+          { title: 'Events are tagged automatically', body: 'The delivery system tags the events on each ticket as capabilities are specified. There is no manual tagging pass and no spreadsheet to keep in sync with the code.' },
+          { title: 'Point at QA before production', body: 'Connect the tool to the QA environment first and only then to production, so that nothing is lost while the setup is still settling. Which environment the evaluation itself runs against is a per-project decision, and there is no default.' },
+          { title: 'Verification comes with its cases', body: 'QA validates each event in the tool’s own debugger. The test cases are prepared from the approved contract, so QA is working through a list rather than inventing one.' },
+        ],
+      },
+    ],
   },
   {
     id: 'gates',
