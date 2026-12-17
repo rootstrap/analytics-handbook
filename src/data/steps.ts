@@ -86,7 +86,7 @@ export const STEPS: Step[] = [
   {
     n: '11', slug: 'keep-it-true', title: 'Keep It True as Things Change', short: 'Keep It True', phase: 'Prove & Keep',
     actors: ['rootshift', 'operator'], needsTool: false,
-    what: 'When a source changes, the evolution loop works out which events are affected, flips those artifacts to needs-revalidation, and sends only those back to QA.',
+    what: 'When a source changes, the evolution loop works out which events are affected, flips those artifacts to needs-revalidation, and sends only those back to QA. When the change is a product change that arrives after approval, it also opens an improvement ticket tied to the original, so the change keeps its own trail instead of disappearing inside the corrected artifact.',
     why: 'Approved truth is never edited in place. A change flips the artifact rather than quietly rewriting it, so there is always a visible record that something needs a human again, and re-QA is scoped to what actually moved rather than the whole suite.',
     inPractice: 'A recent amendment added a new input type to an existing event rather than inventing a new one, with the decision that caused it cited in the amendment line.',
   },

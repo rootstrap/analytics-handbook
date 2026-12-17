@@ -67,7 +67,8 @@ area marked. A stage starts at its top, and only the stage scrolls: the dock doe
 pixel.
 
 - **A step's stage:** its place in the procedure and a pill to the next step, its phase, the
-  title, who carries it, What and Why side by side, and for the five tool-dependent steps a sky
+  title, who carries it (Rootshift in lime, the people in muted text, joined by an arrow from
+  who produces to who decides), What and Why side by side, and for the five tool-dependent steps a sky
   pill and callout naming the file that covers them (the plug for 04, 05, 08 and 09, the adapter
   for 10). Then the cost with Bun where there is one, and In practice.
 - **An area's stage:** the same anatomy, then the area's content.

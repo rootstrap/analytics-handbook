@@ -36,6 +36,8 @@ export const LAYERS = [
 ]
 
 export const OPEN_ITEMS: OpenItem[] = [
+  { title: 'Events grouped by the surface they belong to', tone: 'purple', label: 'Agreed', body: 'Events are listed flat today. Grouping them by the surface they belong to, so that whoever reviews them sees the context rather than an alphabetical list, is agreed and not yet built.' },
+  { title: 'No default environment for the event evaluation', tone: 'sky', label: 'Per project', body: 'Which environment the event evaluation runs against is decided per project. The worked example runs against a development environment. There is no default, and a project that assumes one is making a decision without noticing.' },
   { title: 'QA verification has no runner', tone: 'sky', label: 'By hand', body: 'The capability’s five operations are specified but not implemented. One engagement performed them by hand and partly through the tool’s web UI, which the documentation itself calls the slowest and most fragile part. Any team told that QA verifies the events should know it is manual today.' },
   { title: 'The analytics-health board is designed, not built', tone: 'purple', label: 'Designed', body: 'Property completeness per event, platform and version, plus plan drift, funnels, volume and a personal-data watch. Designed on the engagement and explicitly not built. It graduates when a project builds it and it catches something.' },
   { title: 'No path for products instrumented before this existed', tone: 'pink', label: 'Open', body: 'There is no defined sequence for mapping existing analytics onto this flow. Explicitly not prioritised, which is a fine answer as long as nobody assumes the path exists and improvises one.' },
