@@ -33,15 +33,11 @@
   --rs-accent-turquoise: #69e8d9;
   --rs-accent-yellow-soft: #deff99;
 
-  /* semantic */
-  --bg: var(--rs-neutral-900);
-  --bg-elevated: var(--rs-neutral-800);
-  --bg-elevated-2: #1c1c1e;
-  /* Three layers, no borders and no shadows between them:
-       --bg             the shell: page, header, the ground everything sits on
-       --bg-elevated    raised: the canvas and the rail, cards, panels
-       --bg-elevated-2  sunk into a raised surface: lanes, station dots, inset rows
-     A hover is one step up from whatever the surface is: --rs-neutral-700. */
+  /* semantic: a staircase of surfaces, no borders and no shadows between them.
+     Each step up is one surface lighter; a hover is one step up from where it sits. */
+  --surface-0: #0e0e0f;   /* the page. A token of this handbook's own: the system stops at 900 */
+  --surface-1: var(--rs-neutral-900);   /* #191a1b: the dock, bars */
+  --surface-2: var(--rs-neutral-800);   /* #242425: cards in the dock and on the stage */
   --fg: var(--rs-white);
   --fg-muted: var(--rs-neutral-400);
   --fg-subtle: var(--rs-neutral-500);
@@ -61,6 +57,16 @@
   --f-display: "Poppins", system-ui, sans-serif;
   --f-body: "Inter", system-ui, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* type scale. Any new size is one of these seven, and nothing outside them exists:
+     hero and title shrink on small screens, never past these maximums. */
+  --t-hero: clamp(48px, 7vw, 86px);    /* Poppins 700, line-height .93, tracking -.025em */
+  --t-title: clamp(38px, 5vw, 60px);   /* Poppins 700, line-height 1 */
+  --t-section: 28px;                   /* Poppins 700 */
+  --t-lede: 17.5px;                    /* Inter 400, line-height 1.5 */
+  --t-body: 15px;                      /* Inter 400, line-height 1.5 */
+  --t-meta: 12.5px;                    /* Inter 500 */
+  --t-mono: 10.5px;                    /* JetBrains Mono 700, tracking .15em, uppercase */
 
   /* motion */
   --dur: 240ms;

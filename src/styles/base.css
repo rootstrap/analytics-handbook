@@ -4,9 +4,9 @@ html { color-scheme: dark; scroll-padding-top: var(--nav-h); }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--surface-0);
   color: var(--fg);
-  font: 400 16px/1.6 var(--f-body);
+  font: 400 var(--t-body)/1.6 var(--f-body);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -18,25 +18,25 @@ h1, h2, h3, h4 {
   line-height: 1.2;
   text-wrap: balance;
 }
-h1 { font-size: clamp(2.25rem, 5vw, 4rem); }
-h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
-h3 { font-size: 1.375rem; }
-h4 { font-size: 1.0625rem; }
+h1 { font-size: var(--t-hero); line-height: 0.93; letter-spacing: -0.025em; }
+h2 { font-size: var(--t-section); }
+h3 { font-size: var(--t-section); }
+h4 { font-size: var(--t-lede); }
 p  { margin: 0; }
 a  { color: inherit; }
 button { font-family: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--r-xs); }
 
-code, .mono { font-family: var(--f-mono); font-size: 0.875em; }
+code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 
 .page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--page-pad) var(--s-24); }
-.lede { font-size: 1.125rem; color: var(--fg-muted); max-width: 62ch; }
+.lede { font-size: var(--t-lede); color: var(--fg-muted); max-width: 62ch; }
 .muted { color: var(--fg-muted); }
 .subtle { color: var(--fg-subtle); }
 
 .eyebrow {
   display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap;
-  font: 600 0.8125rem var(--f-body); letter-spacing: 0.12em;
+  font: 600 var(--t-meta) var(--f-body); letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--accent);
 }
 
@@ -44,33 +44,33 @@ code, .mono { font-family: var(--f-mono); font-size: 0.875em; }
 
 /* --- nav --- */
 .nav {
-  position: sticky; top: 0; z-index: 10; background: var(--bg);
+  position: sticky; top: 0; z-index: 10; background: var(--surface-1);
   display: flex; align-items: center; gap: var(--s-4);
   height: var(--nav-h); border-bottom: 1px solid var(--line);
   max-width: var(--page-max); margin: 0 auto; padding: 0 var(--page-pad);
 }
-.nav .brand { font: 700 1.0625rem var(--f-display); letter-spacing: -0.02em; text-decoration: none; }
+.nav .brand { font: 700 var(--t-lede) var(--f-display); letter-spacing: -0.02em; text-decoration: none; }
 .nav .brand i { color: var(--accent); font-style: normal; }
 .nav .brand { flex: none; }
 .nav .spacer { flex: 1; }
 /* where you are: the open node, then the path chip */
 .where {
   display: flex; align-items: center; gap: var(--s-3); min-width: 0;
-  margin-left: var(--s-4); font: 500 0.875rem var(--f-body); color: var(--fg);
+  margin-left: var(--s-4); font: 500 var(--t-body) var(--f-body); color: var(--fg);
 }
 .wnode { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
 .wnode .tile { border-radius: var(--r-xs); flex: none; }
 .wdot {
   flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--rs-accent-purple); color: var(--ink); font: 600 0.625rem var(--f-mono);
+  background: var(--rs-accent-purple); color: var(--ink); font: 600 var(--t-mono) var(--f-mono);
 }
 .wname, .wpath { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .wpath {
   flex: 0 1 auto; padding: 4px 10px; border-radius: var(--r-sm);
-  background: var(--bg-elevated); color: var(--fg-muted); font: 600 0.8125rem var(--f-body);
+  background: var(--surface-2); color: var(--fg-muted); font: 600 var(--t-meta) var(--f-body);
 }
 .nav a.link {
-  font: 500 0.9375rem var(--f-body); color: var(--fg-muted);
+  font: 500 var(--t-body) var(--f-body); color: var(--fg-muted);
   text-decoration: none; transition: color var(--dur) var(--ease);
 }
 .nav a.link:hover, .nav a.link[aria-current="page"] { color: var(--fg); }
@@ -88,18 +88,18 @@ code, .mono { font-family: var(--f-mono); font-size: 0.875em; }
   display: inline-flex; align-items: center; gap: var(--s-2);
   background: var(--accent); color: var(--ink); border: 0;
   border-radius: var(--r-pill); padding: 11px 20px;
-  font: 600 0.9375rem var(--f-body); cursor: pointer; text-decoration: none;
+  font: 600 var(--t-body) var(--f-body); cursor: pointer; text-decoration: none;
   transition: background var(--dur) var(--ease);
 }
 .btn:hover { background: var(--rs-primary-600); }
 .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line-strong); }
-.btn.ghost:hover { background: var(--bg-elevated); }
+.btn.ghost:hover { background: var(--surface-2); }
 
 /* --- badge: one shape, solid fill, ink text --- */
 .badge {
   display: inline-flex; align-items: center; gap: var(--s-1);
   border-radius: var(--r-pill); padding: 5px 12px;
-  font: 600 0.6875rem/1 var(--f-body); letter-spacing: 0.08em;
+  font: 600 var(--t-mono)/1 var(--f-body); letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--ink); background: var(--fg-muted);
   white-space: nowrap;
 }
@@ -111,8 +111,8 @@ code, .mono { font-family: var(--f-mono); font-size: 0.875em; }
 .badge.quiet  { background: transparent; color: var(--fg-muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
 
 /* --- card --- */
-.card { background: var(--bg-elevated); border-radius: var(--r-lg); padding: var(--s-6); }
-.card.sunk { background: var(--bg-elevated-2); }
+.card { background: var(--surface-2); border-radius: var(--r-lg); padding: var(--s-6); }
+.card.sunk { background: var(--surface-1); }
 
 /* --- tile: a solid accent square holding a sprite --- */
 .tile { border-radius: var(--r-md); display: grid; place-items: center; flex: none; }

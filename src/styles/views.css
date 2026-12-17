@@ -5,28 +5,28 @@
 .areahead { display: flex; align-items: center; gap: var(--s-5); }
 
 h2.sh, h3.sh {
-  font: 600 0.75rem var(--f-body); letter-spacing: 0.14em; text-transform: uppercase;
+  font: 600 var(--t-meta) var(--f-body); letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--fg-subtle); margin: var(--s-16) 0 var(--s-4);
   display: flex; align-items: center; gap: var(--s-3);
 }
 h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.hint { font-size: 0.875rem; color: var(--fg-subtle); margin-bottom: var(--s-4); }
+.hint { font-size: var(--t-body); color: var(--fg-subtle); margin-bottom: var(--s-4); }
 .prose { display: grid; gap: var(--s-4); max-width: 68ch; color: var(--fg-muted); }
 .prose b { color: var(--fg); font-weight: 600; }
 
 /* ---- short version ---- */
-.short { background: var(--bg-elevated); border-radius: var(--r-lg); padding: var(--s-8); margin-top: var(--s-6); }
-.short h2 { font-size: 1.25rem; }
+.short { background: var(--surface-2); border-radius: var(--r-lg); padding: var(--s-8); margin-top: var(--s-6); }
+.short h2 { font-size: var(--t-lede); }
 .short ol { list-style: none; margin: var(--s-5) 0 0; padding: 0; display: grid; gap: var(--s-3); counter-reset: s; }
 .short li {
   position: relative; padding-left: var(--s-9); color: var(--fg-muted);
-  font-size: 0.9375rem; max-width: 76ch;
+  font-size: var(--t-body); max-width: 76ch;
 }
 .short li::before {
   counter-increment: s; content: counter(s);
   position: absolute; left: 0; top: 2px; width: 24px; height: 24px; border-radius: 50%;
   background: var(--accent); color: var(--ink);
-  font: 700 0.75rem/24px var(--f-mono); text-align: center;
+  font: 700 var(--t-meta)/24px var(--f-mono); text-align: center;
 }
 .short li b { color: var(--fg); font-weight: 600; }
 
@@ -34,17 +34,17 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .paths { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .paths button {
   display: grid; gap: 2px; text-align: left; cursor: pointer;
-  background: var(--bg-elevated); border: 1px solid transparent; border-radius: var(--r-md);
+  background: var(--surface-2); border: 1px solid transparent; border-radius: var(--r-md);
   padding: 12px 16px; color: var(--fg-muted);
-  font: 600 0.9375rem var(--f-body); transition: all var(--dur) var(--ease);
+  font: 600 var(--t-body) var(--f-body); transition: all var(--dur) var(--ease);
 }
-.paths button span { font: 400 0.8125rem var(--f-body); color: var(--fg-subtle); }
+.paths button span { font: 400 var(--t-meta) var(--f-body); color: var(--fg-subtle); }
 .paths button:hover { color: var(--fg); border-color: var(--line-strong); }
 .paths button[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
 .paths button[aria-pressed="true"] span { color: rgba(25, 26, 27, 0.68); }
 .guidance {
   margin-top: var(--s-4); padding: var(--s-4) var(--s-5);
-  background: var(--bg-elevated); border-radius: var(--r-md);
+  background: var(--surface-2); border-radius: var(--r-md);
   border-left: 3px solid var(--accent); color: var(--fg); max-width: 76ch;
 }
 
@@ -53,22 +53,22 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 @media (max-width: 920px) { .phasegrid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .phasegrid { grid-template-columns: 1fr; } }
 .dphase {
-  background: var(--bg-elevated); border-radius: var(--r-lg);
+  background: var(--surface-2); border-radius: var(--r-lg);
   padding: var(--s-4); position: relative; transition: opacity var(--dur) var(--ease);
 }
 .dphase > b {
-  display: block; font: 600 0.6875rem var(--f-mono); letter-spacing: 0.12em;
+  display: block; font: 600 var(--t-mono) var(--f-mono); letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--fg-subtle); margin-bottom: var(--s-3);
 }
 .dphase ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .dphase a {
   display: flex; align-items: center; gap: var(--s-2); text-decoration: none;
   padding: 7px 8px; border-radius: var(--r-sm); color: var(--fg-muted);
-  font: 500 0.875rem var(--f-body); transition: all var(--dur) var(--ease);
+  font: 500 var(--t-body) var(--f-body); transition: all var(--dur) var(--ease);
 }
 .dphase a:hover { background: var(--rs-neutral-700); color: var(--fg); }
 .dphase em {
-  font: 600 0.6875rem var(--f-mono); font-style: normal; color: var(--fg-subtle);
+  font: 600 var(--t-mono) var(--f-mono); font-style: normal; color: var(--fg-subtle);
   width: 20px; flex: none;
 }
 .dphase .dot {
@@ -81,7 +81,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
    Narrow: the same picture turned a quarter, track top to bottom.
    Connectors are measured from the DOM and drawn in .wires behind the nodes. */
 .hero.compact { padding: var(--s-8) 0 0; gap: var(--s-3); }
-.hero.compact h1 { font-size: clamp(2rem, 4vw, 3rem); max-width: none; }
+.hero.compact h1 { font-size: var(--t-title); max-width: none; }
 .hero.compact ~ h2.sh { margin-top: var(--s-8); }
 
 .vh {
@@ -93,7 +93,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   /* what the canvas is made of: --surface is its own ground, --well what is sunk into it.
      Wide, the canvas is a raised panel like the rail, with lanes and dots sunk into it.
      Narrow, the detail opens inside it, so it stays on the shell and its parts are raised. */
-  --surface: var(--bg); --well: var(--bg-elevated);
+  --surface: var(--surface-0); --well: var(--surface-2);
   position: relative; display: grid;
   grid-template-columns: var(--cols);
   grid-template-rows: auto 32px auto auto 40px auto;
@@ -119,8 +119,8 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   transition: background var(--dur) var(--ease);
 }
 .band:hover, .band:focus-visible { background: var(--rs-neutral-700); }
-.band b { font: 700 1.0625rem var(--f-display); letter-spacing: -0.02em; }
-.band .blurb { font-size: 0.875rem; color: var(--fg-muted); }
+.band b { font: 700 var(--t-lede) var(--f-display); letter-spacing: -0.02em; }
+.band .blurb { font-size: var(--t-body); color: var(--fg-muted); }
 .cv-method { grid-column: 1 / -1; grid-row: 1; }
 .cv-tooling { grid-column: 1 / var(--tool-end); grid-row: 6; }
 /* off the chosen path: still there for reference, dimmed */
@@ -131,7 +131,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .cv-phase {
   grid-column: var(--c); grid-row: 3;
   border-top: 2px solid var(--line-strong); padding-top: var(--s-2); margin-bottom: var(--s-3);
-  font: 600 0.6875rem var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  font: 600 var(--t-mono) var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--fg-subtle); text-align: center;
 }
 
@@ -145,11 +145,11 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .cv-step .dot {
   width: 32px; height: 32px; border-radius: 50%; flex: none;
   display: grid; place-items: center; background: var(--well);
-  font: 600 0.6875rem var(--f-mono); color: var(--fg);
+  font: 600 var(--t-mono) var(--f-mono); color: var(--fg);
   transition: background var(--dur) var(--ease);
 }
 .cv-step .lbl {
-  font: 500 0.8125rem/1.3 var(--f-body); color: var(--fg-muted);
+  font: 500 var(--t-meta)/1.3 var(--f-body); color: var(--fg-muted);
   transition: color var(--dur) var(--ease);
 }
 .cv-step:hover .dot, .cv-step:focus-visible .dot { background: var(--rs-neutral-700); }
@@ -176,7 +176,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 }
 .cv-gate .lbl {
   position: relative; padding: 0 4px; background: var(--surface); white-space: nowrap;
-  font: 600 0.625rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  font: 600 var(--t-mono) var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--fg-muted); transition: color var(--dur) var(--ease);
 }
 .cv-gate .tile { position: relative; order: -1; border-radius: var(--r-sm); }
@@ -197,10 +197,10 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .cv-detail { position: relative; margin-top: var(--s-10); }
 /* the outgoing detail while the new one fades in over it */
 .dghost { position: absolute; left: 0; right: 0; pointer-events: none; }
-.cv-detail .keys { font: 500 0.75rem var(--f-body); color: var(--fg-subtle); margin-bottom: var(--s-4); }
+.cv-detail .keys { font: 500 var(--t-meta) var(--f-body); color: var(--fg-subtle); margin-bottom: var(--s-4); }
 .dhead { display: grid; gap: var(--s-4); }
 .dhead .meta { display: flex; gap: var(--s-2); flex-wrap: wrap; }
-.dtitle { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
+.dtitle { font-size: var(--t-title); }
 .cv-detail h3.sh { margin-top: var(--s-10); }
 .cv-detail .next { margin-top: var(--s-10); }
 
@@ -249,7 +249,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 
 @media (min-width: 1000px) {
   .canvas {
-    --surface: var(--bg-elevated); --well: var(--bg-elevated-2);
+    --surface: var(--surface-2); --well: var(--surface-1);
     background: var(--surface); border-radius: var(--r-lg); padding: var(--s-6);
   }
   /* every label has room for two lines and breaks them evenly, so the labels line up above
@@ -274,7 +274,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 }
 .stage.railed .cv-detail { margin-top: 0; }
 .rail {
-  --surface: var(--bg-elevated); --well: var(--bg-elevated-2);
+  --surface: var(--surface-2); --well: var(--surface-1);
   position: sticky; top: calc(var(--nav-h) + var(--s-6));
   max-height: calc(100vh - var(--nav-h) - 2 * var(--s-6)); overflow-y: auto;
   display: flex; flex-direction: column; gap: var(--s-2);
@@ -285,7 +285,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   padding: 6px 10px 6px 6px; border-radius: var(--r-md); background: var(--well);
   transition: background var(--dur) var(--ease);
 }
-.r-band b { font: 700 0.9375rem var(--f-display); letter-spacing: -0.02em; }
+.r-band b { font: 700 var(--t-body) var(--f-display); letter-spacing: -0.02em; }
 .r-band .tile { border-radius: var(--r-sm); }
 .r-band:hover, .r-band:focus-visible, .r-band[aria-current] { background: var(--rs-neutral-700); }
 .r-band.muted, .r-gate.muted { opacity: 0.32; }
@@ -303,7 +303,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 
 .r-phase {
   padding: var(--s-3) 0 var(--s-1) 42px;
-  font: 600 0.625rem var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  font: 600 var(--t-mono) var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--fg-subtle);
 }
 .r-step {
@@ -314,10 +314,10 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .r-step .dot {
   position: relative; z-index: 1; flex: none;
   width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--well); font: 600 0.625rem var(--f-mono); color: var(--fg);
+  background: var(--well); font: 600 var(--t-mono) var(--f-mono); color: var(--fg);
   transition: background var(--dur) var(--ease);
 }
-.r-step .lbl { font: 500 0.8125rem/1.25 var(--f-body); color: var(--fg-muted); }
+.r-step .lbl { font: 500 var(--t-meta)/1.25 var(--f-body); color: var(--fg-muted); }
 .r-step:hover .dot, .r-step:focus-visible .dot { background: var(--rs-neutral-700); }
 .r-step:hover .lbl, .r-step:focus-visible .lbl, .r-step[aria-current] .lbl { color: var(--fg); }
 .r-step[aria-current] .dot { background: var(--rs-accent-purple); color: var(--ink); }
@@ -335,7 +335,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .r-gate .lbl {
   position: relative; z-index: 1; padding: 2px 6px; border-radius: var(--r-pill);
   background: var(--surface); white-space: nowrap;
-  font: 600 0.625rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  font: 600 var(--t-mono) var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--fg-muted); transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .r-gate:hover .lbl, .r-gate:focus-visible .lbl { background: var(--rs-neutral-700); color: var(--fg); }
@@ -365,14 +365,14 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 }
 
 /* ---- step panel ---- */
-.panel { background: var(--bg-elevated); border-radius: var(--r-lg); overflow: hidden; margin-top: var(--s-6); }
+.panel { background: var(--surface-2); border-radius: var(--r-lg); overflow: hidden; margin-top: var(--s-6); }
 .prow {
   padding: var(--s-6) var(--s-8); display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--s-5);
 }
 .prow + .prow { border-top: 1px solid var(--line); }
-.prow.sunk { background: var(--bg-elevated-2); }
+.prow.sunk { background: var(--surface-1); }
 .prow .k {
-  font: 600 0.6875rem var(--f-mono); letter-spacing: 0.12em;
+  font: 600 var(--t-mono) var(--f-mono); letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--fg-subtle); padding-top: 4px;
 }
 .prow p { color: var(--fg-muted); max-width: 68ch; }
@@ -387,59 +387,59 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 /* ---- layers / tools / checklist / items ---- */
 .layers { display: grid; gap: var(--s-2); }
 .layer { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: var(--s-5); align-items: start;
-  background: var(--bg-elevated); border-radius: var(--r-md); padding: var(--s-4) var(--s-5); }
-.layer .scope { font: 600 0.6875rem/1.4 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--surface-2); border-radius: var(--r-md); padding: var(--s-4) var(--s-5); }
+.layer .scope { font: 600 var(--t-mono)/1.4 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--fg-subtle); padding-top: 3px; }
-.layer b { font: 700 1rem var(--f-display); letter-spacing: -0.01em; }
-.layer p { margin-top: 4px; color: var(--fg-muted); font-size: 0.9375rem; }
+.layer b { font: 700 var(--t-body) var(--f-display); letter-spacing: -0.01em; }
+.layer p { margin-top: 4px; color: var(--fg-muted); font-size: var(--t-body); }
 @media (max-width: 640px) { .layer { grid-template-columns: 1fr; gap: var(--s-2); } }
 
 .toolrows { display: grid; gap: var(--s-2); }
-.toolrow { background: var(--bg-elevated); border-radius: var(--r-md); padding: var(--s-4) var(--s-5); }
+.toolrow { background: var(--surface-2); border-radius: var(--r-md); padding: var(--s-4) var(--s-5); }
 .toolrow .th { display: flex; align-items: center; gap: var(--s-4); margin-bottom: var(--s-2); }
-.toolrow b { font: 700 1rem var(--f-display); min-width: 120px; }
-.toolrow p { color: var(--fg-muted); font-size: 0.9375rem; max-width: 76ch; }
+.toolrow b { font: 700 var(--t-body) var(--f-display); min-width: 120px; }
+.toolrow p { color: var(--fg-muted); font-size: var(--t-body); max-width: 76ch; }
 .cov { display: inline-flex; gap: 4px; width: 180px; }
 .cov i { flex: 1; height: 8px; border-radius: 2px; }
 
 .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); counter-reset: c; }
 .checklist li {
-  background: var(--bg-elevated); border-radius: var(--r-md);
+  background: var(--surface-2); border-radius: var(--r-md);
   padding: var(--s-4) var(--s-5) var(--s-4) var(--s-12); position: relative;
 }
 .checklist li::before {
   counter-increment: c; content: counter(c); position: absolute; left: var(--s-4); top: var(--s-4);
   width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--ink);
-  font: 700 0.8125rem/26px var(--f-mono); text-align: center;
+  font: 700 var(--t-meta)/26px var(--f-mono); text-align: center;
 }
 .checklist .tag {
-  display: block; font: 600 0.625rem var(--f-mono); letter-spacing: 0.12em;
+  display: block; font: 600 var(--t-mono) var(--f-mono); letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
 }
-.checklist b { font: 700 1rem var(--f-display); letter-spacing: -0.01em; }
-.checklist p { margin-top: 4px; color: var(--fg-muted); font-size: 0.9375rem; max-width: 76ch; }
+.checklist b { font: 700 var(--t-body) var(--f-display); letter-spacing: -0.01em; }
+.checklist p { margin-top: 4px; color: var(--fg-muted); font-size: var(--t-body); max-width: 76ch; }
 
 .items { display: grid; gap: var(--s-2); }
-.item { background: var(--bg-elevated); border-radius: var(--r-md); padding: var(--s-4) var(--s-5); }
+.item { background: var(--surface-2); border-radius: var(--r-md); padding: var(--s-4) var(--s-5); }
 .item .ih { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
-.item b { font: 700 1rem var(--f-display); letter-spacing: -0.01em; }
-.item p { margin-top: var(--s-2); color: var(--fg-muted); font-size: 0.9375rem; max-width: 76ch; }
+.item b { font: 700 var(--t-body) var(--f-display); letter-spacing: -0.01em; }
+.item p { margin-top: var(--s-2); color: var(--fg-muted); font-size: var(--t-body); max-width: 76ch; }
 
 /* ---- next ---- */
 .next { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2);
   margin-top: var(--s-16); padding-top: var(--s-6); border-top: 1px solid var(--line); }
 @media (max-width: 700px) { .next { grid-template-columns: 1fr; } }
 .next a { display: grid; gap: 2px; text-decoration: none;
-  background: var(--bg-elevated); border-radius: var(--r-md); padding: var(--s-4) var(--s-5);
+  background: var(--surface-2); border-radius: var(--r-md); padding: var(--s-4) var(--s-5);
   transition: background var(--dur) var(--ease); }
 .next a:hover { background: var(--rs-neutral-700); }
-.next em { font: 600 0.625rem var(--f-mono); font-style: normal; letter-spacing: 0.12em;
+.next em { font: 600 var(--t-mono) var(--f-mono); font-style: normal; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--accent); }
-.next b { font: 700 1rem var(--f-display); letter-spacing: -0.01em; }
+.next b { font: 700 var(--t-body) var(--f-display); letter-spacing: -0.01em; }
 
 /* ---- footer ---- */
 .foot {
   max-width: var(--page-max); margin: 0 auto; padding: var(--s-6) var(--page-pad) var(--s-12);
   border-top: 1px solid var(--line); display: flex; justify-content: space-between;
-  gap: var(--s-4); flex-wrap: wrap; color: var(--fg-subtle); font-size: 0.8125rem;
+  gap: var(--s-4); flex-wrap: wrap; color: var(--fg-subtle); font-size: var(--t-meta);
 }
