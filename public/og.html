@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Analytics Handbook · social preview</title>
+<!--
+  The social preview, drawn as a page so it can be redrawn: `npm run og` opens this at
+  1200x630, loads the real tokens from src/styles/tokens.css and the real steps, tool steps,
+  gate seam and Bun from src/data, and writes public/og.png. The values below are only the
+  fallback for opening this file on its own.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+<style>
+  :root {
+    --rs-primary-500: #f6ff7a;
+    --rs-neutral-700: #3d3d3f;
+    --rs-neutral-800: #242425;
+    --rs-neutral-900: #191a1b;
+    --rs-accent-pink: #ff99ca;
+    --rs-accent-purple: #ba99ff;
+    --surface-1: var(--rs-neutral-900);
+    --surface-2: var(--rs-neutral-800);
+    --fg: #ffffff;
+    --fg-subtle: #969699;
+    --line-strong: #575759;
+    --f-display: "Poppins", system-ui, sans-serif;
+    --f-body: "Inter", system-ui, sans-serif;
+    --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative; background: var(--surface-1); color: var(--fg);
+    padding: 72px; -webkit-font-smoothing: antialiased;
+  }
+  .eyebrow {
+    font: 700 18px var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--rs-primary-500);
+  }
+  h1 {
+    margin-top: 22px; white-space: nowrap;
+    font: 700 72px/1 var(--f-display); letter-spacing: -0.025em;
+  }
+  svg.track { position: absolute; left: 0; top: 0; }
+  .foot {
+    position: absolute; left: 72px; right: 72px; bottom: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .url { font: 500 20px var(--f-body); color: var(--fg-subtle); }
+  .bun { width: 32px; height: 32px; color: var(--fg); --sprite-fill: var(--rs-neutral-700); --sprite-paper: var(--fg); }
+  .bun svg { width: 32px; height: 32px; display: block; }
+</style>
+</head>
+<body>
+  <p class="eyebrow">Rootstrap · Analytics Handbook</p>
+  <h1>How We Instrument a Product</h1>
+  <svg class="track" width="1200" height="630" aria-hidden="true"></svg>
+  <div class="foot">
+    <span class="url">analytics-handbook.vercel.app</span>
+    <span class="bun" id="bun"></span>
+  </div>
+<script>
+  // The data the track is drawn from. scripts/og.mjs replaces it with src/data before load.
+  const OG = window.OG || {
+    steps: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'],
+    tool: ['04', '05', '08', '09', '10'],
+    seamAfter: '06',
+    bunny: null,
+  }
+
+  // The track: one row of numbered stations on a line, a gap on the seam for the gates, and
+  // the Tooling lane below with connectors rising into the tool steps and nowhere else.
+  const NS = 'http://www.w3.org/2000/svg'
+  const svg = document.querySelector('svg.track')
+  const el = (tag, attrs, text) => {
+    const e = document.createElementNS(NS, tag)
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v)
+    if (text) e.textContent = text
+    svg.appendChild(e)
+    return e
+  }
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+
+  const left = 72 + 24, right = 1200 - 72 - 24
+  const y = 396, r = 24, gateGap = 1.6
+  const units = OG.steps.length - 1 + gateGap - 1
+  const unit = (right - left) / units
+  const seam = OG.steps.indexOf(OG.seamAfter)
+  const x = OG.steps.map((_, i) => left + (i + (i > seam ? gateGap - 1 : 0)) * unit)
+  const gateX = (x[seam] + x[seam + 1]) / 2
+  const laneY = 470, laneH = 16
+
+  // the Tooling lane, under the tool steps
+  const toolX = OG.tool.map((n) => x[OG.steps.indexOf(n)]).filter((v) => v !== undefined)
+  el('rect', { x: Math.min(...toolX) - 40, y: laneY, width: Math.max(...toolX) - Math.min(...toolX) + 80, height: laneH, rx: 8, fill: css('--surface-2') })
+  for (const tx of toolX) el('line', { x1: tx, y1: laneY, x2: tx, y2: y + r, stroke: css('--line-strong'), 'stroke-width': 2 })
+
+  // the line the stations sit on
+  el('line', { x1: x[0], y1: y, x2: x[x.length - 1], y2: y, stroke: css('--line-strong'), 'stroke-width': 3 })
+
+  // the gates: a barrier across the track on the seam, down to the lane
+  el('rect', { x: gateX - 4, y: y - 64, width: 8, height: laneY + laneH - (y - 64), rx: 4, fill: css('--rs-accent-purple') })
+
+  // the stations, numbered, no labels: at thumbnail size the shape is what reads
+  OG.steps.forEach((n, i) => {
+    el('circle', { cx: x[i], cy: y, r, fill: css('--surface-2'), stroke: css('--line-strong'), 'stroke-width': 2 })
+    el('text', { x: x[i], y: y + 6, 'text-anchor': 'middle', fill: css('--fg'), 'font-family': css('--f-mono'), 'font-weight': 700, 'font-size': 16 }, n)
+  })
+
+  if (OG.bunny) document.getElementById('bun').innerHTML = OG.bunny
+</script>
+<!-- Bun, in case this file is opened on its own: the site's favicon is drawn for light grounds -->
+<script>
+  if (!window.OG) document.getElementById('bun').innerHTML =
+    '<img src="/icons/bunny.svg" alt="" width="32" height="32" style="filter: invert(1)">'
+</script>
+</body>
+</html>
