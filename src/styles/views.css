@@ -1,12 +1,11 @@
 /* ---- shared ---- */
-.areahead { display: flex; align-items: center; gap: var(--s-5); }
 
-h2.sh, h3.sh {
+h2.sh {
   font: 600 var(--t-meta) var(--f-body); letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--fg-subtle); margin: var(--s-16) 0 var(--s-4);
   display: flex; align-items: center; gap: var(--s-3);
 }
-h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .hint { font-size: var(--t-body); color: var(--fg-subtle); margin-bottom: var(--s-4); }
 .prose { display: grid; gap: var(--s-4); max-width: 68ch; color: var(--fg-muted); }
 .prose b { color: var(--fg); font-weight: 600; }
@@ -30,9 +29,8 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 }
 
 /* ---- phase grid (level 1, procedure) ---- */
-.phasegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-3); }
-@media (max-width: 920px) { .phasegrid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { .phasegrid { grid-template-columns: 1fr; } }
+/* as many phases across as the stage has room for: the dock takes width the viewport does not show */
+.phasegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s-3); }
 .dphase {
   background: var(--surface-2); border-radius: var(--r-lg);
   padding: var(--s-4); position: relative; transition: opacity var(--dur) var(--ease);
@@ -53,7 +51,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   width: 20px; flex: none;
 }
 .dphase .dot {
-  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  width: 7px; height: 7px; border-radius: 50%; background: var(--rs-accent-sky);
   margin-left: auto; flex: none;
 }
 
@@ -100,16 +98,11 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .tile-area .blurb { margin-top: var(--s-1); font: 500 var(--t-meta)/1.4 var(--f-body); opacity: 0.72; }
 @media (max-width: 999px) {
   .stage { padding: var(--s-6) var(--page-pad) var(--s-16); }
+  .foot { padding-inline: var(--page-pad); }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) { .tiles { grid-template-columns: 1fr; } }
 
-/* levels 1 and 2, until they get their own stages */
-.dhead { display: grid; gap: var(--s-4); }
-.dhead .meta { display: flex; gap: var(--s-2); flex-wrap: wrap; }
-.dtitle { font-size: var(--t-title); line-height: 1; }
-.stage h3.sh { margin-top: var(--s-10); }
-.stage .next { margin-top: var(--s-10); }
 
 /* ---- the stage of a step ---- */
 .kicker.phase { margin-top: var(--s-12); }
@@ -136,6 +129,10 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .practice { margin-top: var(--s-10); }
 .practice p { margin-top: var(--s-3); color: var(--fg-muted); max-width: 68ch; }
 @media (max-width: 767px) { .pair { grid-template-columns: 1fr; } }
+
+/* ---- the stage of an area ---- */
+.area-lede { margin-top: var(--s-6); line-height: 1.5; }
+.area-stage .section { font-size: var(--t-section); margin: var(--s-12) 0 var(--s-4); }
 
 /* ---- layers / tools / checklist / items ---- */
 .layers { display: grid; gap: var(--s-2); }
@@ -178,17 +175,6 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .item b { font: 700 var(--t-body) var(--f-display); letter-spacing: -0.01em; }
 .item p { margin-top: var(--s-2); color: var(--fg-muted); font-size: var(--t-body); max-width: 76ch; }
 
-/* ---- next ---- */
-.next { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2);
-  margin-top: var(--s-16); padding-top: var(--s-6); border-top: 1px solid var(--line); }
-@media (max-width: 700px) { .next { grid-template-columns: 1fr; } }
-.next a { display: grid; gap: 2px; text-decoration: none;
-  background: var(--surface-2); border-radius: var(--r-md); padding: var(--s-4) var(--s-5);
-  transition: background var(--dur) var(--ease); }
-.next a:hover { background: var(--rs-neutral-700); }
-.next em { font: 600 var(--t-mono) var(--f-mono); font-style: normal; letter-spacing: 0.12em;
-  text-transform: uppercase; color: var(--accent); }
-.next b { font: 700 var(--t-body) var(--f-display); letter-spacing: -0.01em; }
 
 /* ---- footer ---- */
 .foot {

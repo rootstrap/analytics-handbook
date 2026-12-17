@@ -3,35 +3,47 @@ import { TOOLS, LAYERS, PLUG_CHECKLIST, OPEN_ITEMS } from '@/data/tools'
 import { MAP } from '@/data/map'
 import type { Area } from '@/data/types'
 import { rich } from '@/lib/rich'
-import { Tile } from './Tile'
-import { Badge } from './Badge'
-import { CoverageBar } from './CoverageBar'
+import { AREAS } from '@/data/areas'
+import { Badge } from '@/components/Badge'
+import { CoverageBar } from '@/components/CoverageBar'
 
 const D = MAP.detail
 
-/** Level 1, opened in place on the canvas with its longer content. */
-export function AreaDetail({ area, close }: { area: Area; close: string }) {
+/**
+ * The stage of an area, with the step stage's anatomy: a top bar with a pill to the next area,
+ * the title, then the area's content. The dock's header names the area.
+ */
+export function AreaView({ area, link, close }: { area: Area; link: (a: Area) => string; close: string }) {
+  const i = AREAS.indexOf(area)
+  const next = AREAS[i + 1]
   return (
-    <>
-      <header className="dhead">
-        <div className="eyebrow"><span>{D.area}</span><Badge>{area.title}</Badge></div>
-        <div className="areahead">
-          <Tile icon={area.icon} accent={area.accent} size={48} />
-          <h2 className="dtitle" id="detail-title">{area.title}</h2>
-        </div>
-        <p className="lede">{area.intro}</p>
+    <article className="stage area-stage" aria-labelledby="stage-title">
+      <header className="topbar">
+        <p className="kicker">{D.kicker(i + 1, AREAS.length)}</p>
+        {next ? (
+          <a className="pill" href={link(next)}>
+            {next.title} <span aria-hidden="true">→</span>
+          </a>
+        ) : (
+          <a className="pill" href={close}>
+            {D.close} {D.closeTarget.toLowerCase()}
+          </a>
+        )}
       </header>
+
+      <h1 className="stage-title" id="stage-title">{area.title}</h1>
+      <p className="lede area-lede">{area.intro}</p>
 
       {area.sections.map((s) => (
         <section key={s.heading}>
-          <h3 className="sh">{s.heading}</h3>
+          <h2 className="section">{s.heading}</h2>
           <div className="prose">{s.body.map((b, i) => <p key={i}>{rich(b)}</p>)}</div>
         </section>
       ))}
 
       {area.id === 'procedure' && (
         <section>
-          <h3 className="sh">{D.procedureList}</h3>
+          <h2 className="section">{D.procedureList}</h2>
           <p className="hint">{D.procedureHint}</p>
           <div className="phasegrid">
             {PHASES.map((ph) => (
@@ -56,7 +68,7 @@ export function AreaDetail({ area, close }: { area: Area; close: string }) {
       {area.id === 'tooling' && (
         <>
           <section>
-            <h3 className="sh">{D.toolingLayers}</h3>
+            <h2 className="section">{D.toolingLayers}</h2>
             <div className="layers">
               {LAYERS.map((l) => (
                 <div key={l.title} className="layer">
@@ -67,7 +79,7 @@ export function AreaDetail({ area, close }: { area: Area; close: string }) {
             </div>
           </section>
           <section>
-            <h3 className="sh">{D.toolingReady}</h3>
+            <h2 className="section">{D.toolingReady}</h2>
             <p className="hint">{D.toolingReadyHint(TOOL_STEPS.join(', '))}</p>
             <div className="toolrows">
               {TOOLS.map((t) => (
@@ -79,7 +91,7 @@ export function AreaDetail({ area, close }: { area: Area; close: string }) {
             </div>
           </section>
           <section>
-            <h3 className="sh">{D.toolingAdd}</h3>
+            <h2 className="section">{D.toolingAdd}</h2>
             <ol className="checklist">
               {PLUG_CHECKLIST.map((c) => (
                 <li key={c.title}>
@@ -94,7 +106,7 @@ export function AreaDetail({ area, close }: { area: Area; close: string }) {
 
       {area.id === 'state' && (
         <section>
-          <h3 className="sh">{D.openItems}</h3>
+          <h2 className="section">{D.openItems}</h2>
           <div className="items">
             {OPEN_ITEMS.map((o) => (
               <div key={o.title} className="item">
@@ -106,9 +118,6 @@ export function AreaDetail({ area, close }: { area: Area; close: string }) {
         </section>
       )}
 
-      <nav className="next">
-        <a href={close}><em>{D.close}</em><b>{D.closeTarget}</b></a>
-      </nav>
-    </>
+    </article>
   )
 }
