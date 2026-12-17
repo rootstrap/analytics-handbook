@@ -62,18 +62,20 @@ code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 .dk-step {
   --row: var(--surface-1);
   position: relative; display: flex; align-items: baseline; gap: var(--s-3);
-  padding: 5px 8px; border-radius: var(--r-sm); background: var(--row);
+  padding: 5px 8px; border-radius: var(--r-sm);
   color: var(--fg-muted); text-decoration: none;
 }
 .dk-step .n {
   width: 18px; flex: none; background: var(--row);
   font: 700 var(--t-mono) var(--f-mono); letter-spacing: 0.05em; text-align: center;
 }
+.dk-step .n i { font-style: normal; }
 .dk-step .t { font: 500 var(--t-meta)/1.35 var(--f-body); }
 /* the open step: lime, with the lime ink set here, never inherited from the theme */
-.dk-step[aria-current] { --row: var(--rs-primary-500); color: var(--rs-primary-ink); }
+.dk-step[aria-current] { --row: var(--rs-primary-500); background: var(--row); color: var(--rs-primary-ink); }
 .dk-step[aria-current] .t { font-weight: 600; }
-.dk-step.dim, .dk-areas a.dim { opacity: 0.42; }
+/* dimming fades the words, not the row: the number keeps its solid ground over the guide */
+.dk-step.dim .n i, .dk-step.dim .t, .dk-areas a.dim { opacity: 0.42; }
 /* the gates: a barrier across the list, not a step */
 .dk-gates {
   display: flex; align-items: baseline; gap: var(--s-3); margin-top: var(--s-2);

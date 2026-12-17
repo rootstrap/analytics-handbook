@@ -5,7 +5,7 @@ import { STEPS } from '@/data/steps'
 import { MAP } from '@/data/map'
 import { Dock } from '@/components/Dock'
 import { MapView } from '@/routes/MapView'
-import { StepDetail } from '@/components/StepDetail'
+import { StepView } from '@/routes/StepView'
 import { AreaDetail } from '@/components/AreaDetail'
 
 /** The shell: the dock fixed at the left, the stage beside it that scrolls and changes. */
@@ -57,9 +57,7 @@ export default function App() {
         {open.name === 'map' ? (
           <MapView route={route} />
         ) : currentStep ? (
-          <div className="stage">
-            <StepDetail step={currentStep} sequence={sequence} link={(s) => link(s.slug)} close={closeHref} />
-          </div>
+          <StepView step={currentStep} sequence={sequence} link={(s) => link(s.slug)} close={closeHref} />
         ) : currentArea ? (
           <div className="stage">
             <AreaDetail area={currentArea} close={closeHref} />

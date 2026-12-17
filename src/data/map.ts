@@ -27,6 +27,25 @@ export const MAP = {
     after: 'Set Up' as Step['phase'],
   },
 
+  /** The stage of one step. */
+  step: {
+    kicker: (n: string, total: number) => `The procedure · Step ${n} of ${total}`,
+    phase: (name: string, i: number, total: number) => `${name} · Phase ${i} of ${total}`,
+    who: (who: string) => `Who: ${who}`,
+    /**
+     * Which of the tool's two files covers each tool-dependent step, as tools.ts has it: the
+     * plug's checklist unblocks 05, 08 and 09 and step 04 reads the plug; step 10 reads the
+     * adapter's five read operations.
+     */
+    file: { '04': 'plug', '05': 'plug', '08': 'plug', '09': 'plug', '10': 'adapter' } as Record<string, 'plug' | 'adapter'>,
+    needs: (file: string) => `Needs the tool ${file}`,
+    calloutTitle: 'Depends on the tool you choose',
+    covers: (file: string) => `The ${file} covers it.`,
+    what: 'What',
+    why: 'Why',
+    cost: 'If it goes wrong',
+    inPractice: 'In practice',
+  },
   /** Levels 1 and 2, opened in place on the canvas. */
   detail: {
     procedure: 'Procedure',

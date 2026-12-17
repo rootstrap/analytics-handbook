@@ -60,7 +60,7 @@ export function Dock({ route }: { route: Route }) {
                       className={`dk-step${dim(s.n) ? ' dim' : ''}`}
                       aria-current={currentStep === s ? 'step' : undefined}
                     >
-                      <span className="n">{s.n}</span>
+                      <span className="n"><i>{s.n}</i></span>
                       <span className="t">{s.title}</span>
                     </a>
                   </li>
