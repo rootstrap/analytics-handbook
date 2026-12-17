@@ -1,18 +1,20 @@
 import { useRoute } from '@/lib/router'
-import { Nav } from '@/components/Nav'
+import { Dock } from '@/components/Dock'
 import { MapView } from '@/routes/MapView'
 
-/** One canvas for every level: areas and steps open on the map, never on a page of their own. */
+/** The shell: the dock fixed at the left, the stage beside it that scrolls and changes. */
 export default function App() {
   const route = useRoute()
   return (
-    <>
-      <Nav route={route} />
-      <MapView route={route} />
-      <footer className="foot">
-        <span>Analytics Handbook · Rootstrap</span>
-        <span>made with love by Jasu</span>
-      </footer>
-    </>
+    <div className="shell">
+      <Dock route={route} />
+      <main className="stage-wrap">
+        <MapView route={route} />
+        <footer className="foot">
+          <span>Analytics Handbook · Rootstrap</span>
+          <span>made with love by Jasu</span>
+        </footer>
+      </main>
+    </div>
   )
 }

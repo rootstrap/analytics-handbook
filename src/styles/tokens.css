@@ -75,9 +75,7 @@
   /* layout */
   --page-max: 1248px;
   --page-pad: 96px;
-  --nav-h: 80px;
 }
 
 @media (max-width: 1135px) { :root { --page-pad: 32px; } }
 @media (max-width: 600px)  { :root { --page-pad: 20px; } }
-@media (max-width: 760px)  { :root { --nav-h: 64px; } }

@@ -1,0 +1,97 @@
+import { useEffect, useState } from 'react'
+import { AREAS } from '@/data/areas'
+import { STEPS, PHASES } from '@/data/steps'
+import { MAP } from '@/data/map'
+import { href, type Route } from '@/lib/router'
+import { where } from '@/lib/where'
+
+const D = MAP.dock
+const ACCENT = (a: string) => `var(--rs-accent-${a})`
+
+/**
+ * The map, as the frame of everything: fixed at the left on a wide screen, never moving.
+ * It says where you are, lists the eleven steps by phase with the gates across them, and
+ * holds the areas. On a phone it is a bar at the top whose step list opens as a panel.
+ */
+export function Dock({ route }: { route: Route }) {
+  const { path, pathSteps, currentStep, currentArea, lit } = where(route)
+  const [open, setOpen] = useState(false)
+  // Choosing anything closes the phone panel.
+  useEffect(() => setOpen(false), [route])
+
+  const link = (r: Route) => href({ ...r, path: path?.id })
+  // Dimmed: off the chosen path; or, with no path, every step but the open one.
+  const dim = (n: string) =>
+    pathSteps ? !pathSteps.some((s) => s.n === n) : !!currentStep && currentStep.n !== n
+
+  const heading = currentStep ? D.stepsArea : currentArea ? currentArea.title : D.start
+  const section = currentStep ? `${D.section} · ${currentStep.phase}` : D.section
+
+  return (
+    <nav className={`dock${open ? ' open' : ''}`} aria-label={D.label}>
+      <div className="dk-head">
+        <div>
+          <p className="dk-section">{section}</p>
+          <p className="dk-here">{heading}</p>
+        </div>
+        <button
+          type="button"
+          className="dk-toggle"
+          aria-expanded={open}
+          aria-controls="dock-body"
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? D.close : D.open}
+        </button>
+      </div>
+
+      <div className="dk-body" id="dock-body">
+        <div className="dk-steps">
+          {PHASES.map((ph) => (
+            <div key={ph} className="dk-phase">
+              <p className="dk-phase-label">{ph}</p>
+              <ol>
+                {STEPS.filter((s) => s.phase === ph).map((s) => (
+                  <li key={s.n}>
+                    <a
+                      href={link({ name: 'step', slug: s.slug })}
+                      className={`dk-step${dim(s.n) ? ' dim' : ''}`}
+                      aria-current={currentStep === s ? 'step' : undefined}
+                    >
+                      <span className="n">{s.n}</span>
+                      <span className="t">{s.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              {ph === MAP.gates.after && (
+                <p className="dk-gates">
+                  <b>{MAP.gates.label}</b>
+                  <span>{D.gatesNote}</span>
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <ul className="dk-areas">
+          {D.areas.map((id) => {
+            const a = AREAS.find((x) => x.id === id)!
+            return (
+              <li key={id}>
+                <a
+                  href={link({ name: 'area', id })}
+                  className={lit(id) ? undefined : 'dim'}
+                  aria-current={currentArea?.id === id ? 'page' : undefined}
+                >
+                  <i style={{ background: ACCENT(a.accent) }} aria-hidden="true" />
+                  {a.title}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </nav>
+  )
+}

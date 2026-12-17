@@ -2,8 +2,18 @@ import type { Step } from './types'
 
 /** Everything readable on level 0. The layout reads the shape from steps.ts and areas.ts. */
 export const MAP = {
-  /** The header says where you are: the open step or area, and the path in force. */
-  header: { here: 'You are at', path: 'Path' },
+  /** The dock: always on screen, the only place that says where you are. */
+  dock: {
+    label: 'The handbook',
+    section: 'Section',
+    start: 'Start here',
+    /** The area every step belongs to, named under the section when a step is open. */
+    stepsArea: 'Procedure',
+    gatesNote: 'nothing passes unchecked',
+    areas: ['method', 'tooling', 'example', 'state'],
+    open: 'Steps',
+    close: 'Close',
+  },
   eyebrow: 'Rootstrap',
   badge: 'Internal',
   title: 'How We Instrument a Product',

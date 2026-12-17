@@ -1,6 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 
-html { color-scheme: dark; scroll-padding-top: var(--nav-h); }
+html { color-scheme: dark; }
 
 body {
   margin: 0;
@@ -42,45 +42,74 @@ code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 
 .px { image-rendering: pixelated; display: block; }
 
-/* --- nav --- */
-.nav {
-  position: sticky; top: 0; z-index: 10; background: var(--surface-1);
-  display: flex; align-items: center; gap: var(--s-4);
-  height: var(--nav-h); border-bottom: 1px solid var(--line);
-  max-width: var(--page-max); margin: 0 auto; padding: 0 var(--page-pad);
+/* --- dock: the map as the frame. Fixed at the left on a wide screen, a bar on a phone --- */
+.dock { display: flex; flex-direction: column; gap: var(--s-6); background: var(--surface-1); }
+.dk-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); }
+.dk-section, .dk-phase-label, .dk-gates b {
+  font: 700 var(--t-mono) var(--f-mono); letter-spacing: 0.15em; text-transform: uppercase;
 }
-.nav .brand { font: 700 var(--t-lede) var(--f-display); letter-spacing: -0.02em; text-decoration: none; }
-.nav .brand i { color: var(--accent); font-style: normal; }
-.nav .brand { flex: none; }
-.nav .spacer { flex: 1; }
-/* where you are: the open node, then the path chip */
-.where {
-  display: flex; align-items: center; gap: var(--s-3); min-width: 0;
-  margin-left: var(--s-4); font: 500 var(--t-body) var(--f-body); color: var(--fg);
+.dk-section { color: var(--fg-subtle); }
+.dk-here { font: 700 var(--t-section)/1.1 var(--f-display); letter-spacing: -0.02em; margin-top: var(--s-1); }
+.dk-toggle { display: none; }
+.dk-body { display: flex; flex-direction: column; gap: var(--s-4); flex: 1; min-height: 0; }
+/* only the step list scrolls, and only if it does not fit */
+.dk-steps { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: var(--s-2); }
+.dk-phase-label { color: var(--fg-muted); opacity: 0.65; padding: 0 8px var(--s-1); }
+.dk-phase ol { list-style: none; margin: 0; padding: 0; position: relative; }
+/* the guide: 1px down the column of numbers, behind them */
+.dk-phase ol::before {
+  content: ""; position: absolute; left: 17px; top: 6px; bottom: 6px; width: 1px; background: var(--line);
 }
-.wnode { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
-.wnode .tile { border-radius: var(--r-xs); flex: none; }
-.wdot {
-  flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--rs-accent-purple); color: var(--ink); font: 600 var(--t-mono) var(--f-mono);
+.dk-step {
+  --row: var(--surface-1);
+  position: relative; display: flex; align-items: baseline; gap: var(--s-3);
+  padding: 5px 8px; border-radius: var(--r-sm); background: var(--row);
+  color: var(--fg-muted); text-decoration: none;
 }
-.wname, .wpath { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.wpath {
-  flex: 0 1 auto; padding: 4px 10px; border-radius: var(--r-sm);
-  background: var(--surface-2); color: var(--fg-muted); font: 600 var(--t-meta) var(--f-body);
+.dk-step .n {
+  width: 18px; flex: none; background: var(--row);
+  font: 700 var(--t-mono) var(--f-mono); letter-spacing: 0.05em; text-align: center;
 }
-.nav a.link {
-  font: 500 var(--t-body) var(--f-body); color: var(--fg-muted);
-  text-decoration: none; transition: color var(--dur) var(--ease);
+.dk-step .t { font: 500 var(--t-meta)/1.35 var(--f-body); }
+/* the open step: lime, with the lime ink set here, never inherited from the theme */
+.dk-step[aria-current] { --row: var(--rs-primary-500); color: var(--rs-primary-ink); }
+.dk-step[aria-current] .t { font-weight: 600; }
+.dk-step.dim, .dk-areas a.dim { opacity: 0.42; }
+/* the gates: a barrier across the list, not a step */
+.dk-gates {
+  display: flex; align-items: baseline; gap: var(--s-3); margin-top: var(--s-2);
+  padding: 8px 10px; border-left: 3px solid var(--rs-accent-purple);
+  background: rgba(186, 153, 255, 0.14);
 }
-.nav a.link:hover, .nav a.link[aria-current="page"] { color: var(--fg); }
-/* off the chosen path: still there, dimmed, as on the canvas */
-.nav a.link.off { opacity: 0.32; }
-@media (max-width: 760px) { .nav .link { display: none; } }
-/* on a phone, where you are takes the brand's place; the map is one Escape away */
-@media (max-width: 600px) {
-  .nav:has(.where) .brand { display: none; }
-  .where { margin-left: 0; }
+.dk-gates b { color: var(--rs-accent-purple); flex: none; }
+.dk-gates span { font: 500 var(--t-meta) var(--f-body); color: var(--fg-subtle); }
+.dk-areas {
+  list-style: none; margin: 0; padding: var(--s-4) 0 0; border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-1);
+}
+.dk-areas a {
+  display: flex; align-items: center; gap: var(--s-2); padding: 6px 8px; border-radius: var(--r-sm);
+  font: 500 var(--t-meta) var(--f-body); color: var(--fg-muted); text-decoration: none;
+}
+.dk-areas i { width: 18px; height: 18px; border-radius: 5px; flex: none; }
+.dk-areas a[aria-current] { background: var(--surface-2); color: var(--fg); }
+
+@media (min-width: 1000px) {
+  .dock {
+    position: fixed; left: 20px; top: 20px; bottom: 20px; width: 344px; z-index: 10;
+    border-radius: 24px; padding: 26px 22px;
+  }
+  .stage-wrap { margin-left: 388px; margin-right: 20px; }
+}
+@media (max-width: 999px) {
+  .dock { padding: var(--s-4) var(--page-pad); gap: 0; }
+  .dk-toggle {
+    display: inline-flex; flex: none; border: 0; cursor: pointer;
+    padding: 8px 16px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--fg);
+    font: 600 var(--t-meta) var(--f-body);
+  }
+  .dk-body { display: none; padding-top: var(--s-5); }
+  .dock.open .dk-body { display: flex; }
 }
 
 /* --- button --- */
