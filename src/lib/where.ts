@@ -5,15 +5,15 @@ import type { Route } from '@/lib/router'
 
 /**
  * Where a route puts you: the path in force, what is open, and the step or area that is.
- * The canvas and the header both read this, so they never disagree.
+ * The dock and the stage both read this, so they never disagree.
  */
 export function where(route: Route) {
-  // A path with steps rebuilds the track to them; a path without steps opens its area and
-  // leaves the track whole.
+  // A path with steps narrows the dock to them; a path without steps opens its area and
+  // narrows nothing.
   const named = PATHS.find((p) => p.id === route.path)
   const namedSteps = named && named.steps.length ? STEPS.filter((s) => named.steps.includes(s.n)) : null
-  // A link to a step that is not on its path drops the path: the step shows on the whole
-  // track, and the URL is corrected so no path button stays pressed over a full track.
+  // A link to a step that is not on its path drops the path, and the URL is corrected so no
+  // path button stays pressed while the step it skips is open.
   const linkedStep = route.name === 'step' ? STEPS.find((s) => s.slug === route.slug) : undefined
   const offPath = !!namedSteps && !!linkedStep && !namedSteps.includes(linkedStep)
   const path = offPath ? undefined : named
@@ -21,7 +21,7 @@ export function where(route: Route) {
   const strayPath = !!route.path && !path
 
   // What is open. A path entered on its own (#/path/verifying) opens at its start;
-  // #/path/verifying/track is the rebuilt track with nothing open.
+  // #/path/verifying/track is the landing with the path chosen.
   const open: Route =
     route.name !== 'map' || !path || route.closed
       ? route
@@ -33,8 +33,7 @@ export function where(route: Route) {
   const currentStep = open.name === 'step' ? STEPS.find((s) => s.slug === open.slug) : undefined
   const currentArea = open.name === 'area' ? AREAS.find((a) => a.id === open.id) : undefined
   /**
-   * A path that rebuilds the track lights the areas it needs and dims the rest, on the canvas
-   * and in the header alike. Procedure is always lit: the path's steps are its steps. A path
+   * A path with steps lights the areas it needs and dims the rest in the dock. Procedure is always lit: the path's steps are its steps. A path
    * with no steps is a recommendation, not a filter: everything stays lit.
    */
   const lit = (areaId: string) => !path || !pathSteps || areaId === 'procedure' || path.areas.includes(areaId)

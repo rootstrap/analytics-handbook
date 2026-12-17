@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 
 /**
- * Where you are on the canvas, and optionally which path the track is rebuilt to.
- * #/path/verifying alone opens the path at its start; a step or area can follow it;
- * #/path/verifying/track is the rebuilt track with nothing open.
+ * Which stage is open, and optionally which path is chosen.
+ * #/path/verifying alone opens the path at its first step; a step or area can follow it;
+ * #/path/verifying/track is the landing with that path chosen and nothing open.
  */
 export type Route = (
   | { name: 'map'; closed?: boolean }
@@ -34,7 +34,6 @@ export function href(route: Route): string {
 export function useRoute(): Route {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash))
   useEffect(() => {
-    // No scroll to top: every route is the same canvas, and the map keeps its place.
     const onHash = () => setRoute(parse(window.location.hash))
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)

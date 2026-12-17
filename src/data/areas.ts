@@ -6,10 +6,20 @@ export const AREAS: Area[] = [
     title: 'Method',
     blurb: 'Principles, the three jobs, abstract chart shapes.',
     icon: 'book',
-    accent: 'yellow-soft',
+    accent: 'green',
     intro:
       'The part that is true on every project, for every tool, forever. It lives as a skill in the repository, and the rule that shapes all of it is that the core never names a vendor.',
     sections: [
+      {
+        heading: 'The Short Version',
+        body: [
+          'Analytics is **opt-in per project**. One line turns it on, and nothing downstream exists until it does.',
+          'When it is on, a **measurement contract** becomes part of the Ground Truth from intake: six to ten metrics, the events that make them computable, and what must never be tracked.',
+          'A person approves it. From there each feature **declares the events it fires**, the tracking code lands at that feature’s close, and QA proves in the tool that the event actually arrived.',
+          'The method **never names a vendor**. Metrics carry abstract chart shapes, and everything specific to your analytics tool lives in two files.',
+          'Today only **one tool** has both files. Another can be planned and instrumented but not verified.',
+        ],
+      },
       {
         heading: 'Three jobs',
         body: [
@@ -46,7 +56,7 @@ export const AREAS: Area[] = [
     title: 'Procedure',
     blurb: 'Eleven steps in four phases, each with its reason.',
     icon: 'steps',
-    accent: 'pink',
+    accent: 'yellow-soft',
     intro:
       'Eleven steps from an empty project to a verified event. Each says what happens, why it is shaped that way, what your tool contributes, and what the reference project actually did.',
     sections: [],

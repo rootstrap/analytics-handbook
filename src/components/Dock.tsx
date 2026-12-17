@@ -17,7 +17,9 @@ export function Dock({ route }: { route: Route }) {
   const { path, pathSteps, currentStep, currentArea, lit } = where(route)
   const [open, setOpen] = useState(false)
   // Choosing anything closes the phone panel.
-  useEffect(() => setOpen(false), [route])
+  useEffect(() => {
+    setOpen(false)
+  }, [route])
 
   const link = (r: Route) => href({ ...r, path: path?.id })
   // Dimmed: off the chosen path; or, with no path, every step but the open one.

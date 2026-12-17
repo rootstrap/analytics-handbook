@@ -1,7 +1,4 @@
 /* ---- shared ---- */
-.hero { padding: var(--s-16) 0 var(--s-10); display: grid; gap: var(--s-4); }
-.hero h1 { max-width: 17ch; }
-.hero .meta { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-2); }
 .areahead { display: flex; align-items: center; gap: var(--s-5); }
 
 h2.sh, h3.sh {
@@ -13,22 +10,6 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 .hint { font-size: var(--t-body); color: var(--fg-subtle); margin-bottom: var(--s-4); }
 .prose { display: grid; gap: var(--s-4); max-width: 68ch; color: var(--fg-muted); }
 .prose b { color: var(--fg); font-weight: 600; }
-
-/* ---- short version ---- */
-.short { background: var(--surface-2); border-radius: var(--r-lg); padding: var(--s-8); margin-top: var(--s-6); }
-.short h2 { font-size: var(--t-lede); }
-.short ol { list-style: none; margin: var(--s-5) 0 0; padding: 0; display: grid; gap: var(--s-3); counter-reset: s; }
-.short li {
-  position: relative; padding-left: var(--s-9); color: var(--fg-muted);
-  font-size: var(--t-body); max-width: 76ch;
-}
-.short li::before {
-  counter-increment: s; content: counter(s);
-  position: absolute; left: 0; top: 2px; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--accent); color: var(--ink);
-  font: 700 var(--t-meta)/24px var(--f-mono); text-align: center;
-}
-.short li b { color: var(--fg); font-weight: 600; }
 
 /* ---- paths ---- */
 .paths { display: flex; flex-wrap: wrap; gap: var(--s-2); }
@@ -76,293 +57,59 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
   margin-left: auto; flex: none;
 }
 
-/* ---- level 0: the canvas ----
-   One grid. Wide: Method above, the track across, Tooling below.
-   Narrow: the same picture turned a quarter, track top to bottom.
-   Connectors are measured from the DOM and drawn in .wires behind the nodes. */
-.hero.compact { padding: var(--s-8) 0 0; gap: var(--s-3); }
-.hero.compact h1 { font-size: var(--t-title); max-width: none; }
-.hero.compact ~ h2.sh { margin-top: var(--s-8); }
-
+/* ---- the stage: beside the dock, the part that scrolls and changes ---- */
 .vh {
   position: absolute !important; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
-
-.canvas {
-  /* what the canvas is made of: --surface is its own ground, --well what is sunk into it.
-     Wide, the canvas is a raised panel like the rail, with lanes and dots sunk into it.
-     Narrow, the detail opens inside it, so it stays on the shell and its parts are raised. */
-  --surface: var(--surface-0); --well: var(--surface-2);
-  position: relative; display: grid;
-  grid-template-columns: var(--cols);
-  grid-template-rows: auto 32px auto auto 40px auto;
-  column-gap: var(--s-2);
-  margin-top: var(--s-6);
+.stage { max-width: 1120px; padding: 26px 22px var(--s-16); }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+  flex-wrap: wrap; min-height: 40px;
 }
-.canvas > :not(.wires) { position: relative; z-index: 1; }
-
-.wires { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 0; }
-.wire {
-  fill: none; stroke: var(--line-strong); stroke-width: 1.5;
-  transition: stroke var(--dur) var(--ease), opacity var(--dur) var(--ease);
-}
-.wire.track { stroke-width: 2; }
-.canvas.has-hot .wire { opacity: 0.18; }
-.canvas.has-hot .wire.lit { opacity: 1; stroke: var(--accent); }
-
-/* bands: Method and Tooling */
-.band {
-  display: flex; align-items: center; gap: var(--s-4); text-decoration: none;
-  background: var(--well); border-radius: var(--r-lg);
-  padding: var(--s-3) var(--s-5) var(--s-3) var(--s-3);
-  transition: background var(--dur) var(--ease);
-}
-.band:hover, .band:focus-visible { background: var(--rs-neutral-700); }
-.band b { font: 700 var(--t-lede) var(--f-display); letter-spacing: -0.02em; }
-.band .blurb { font-size: var(--t-body); color: var(--fg-muted); }
-.cv-method { grid-column: 1 / -1; grid-row: 1; }
-.cv-tooling { grid-column: 1 / var(--tool-end); grid-row: 6; }
-/* off the chosen path: still there for reference, dimmed */
-.band.muted, .cv-gate.muted { opacity: 0.32; }
-.wire.muted { opacity: 0.32; }
-
-/* phase brackets: the Method connector lands on the line */
-.cv-phase {
-  grid-column: var(--c); grid-row: 3;
-  border-top: 2px solid var(--line-strong); padding-top: var(--s-2); margin-bottom: var(--s-3);
-  font: 600 var(--t-mono) var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--fg-subtle); text-align: center;
-}
-
-/* step stations: the dot sits on the track, the label above it */
-.cv-step {
-  grid-column: var(--c); grid-row: 4;
-  display: flex; flex-direction: column-reverse; justify-content: flex-start; align-items: center;
-  gap: var(--s-2); padding: 0 2px; text-align: center; text-decoration: none;
-  transition: opacity var(--dur) var(--ease);
-}
-.cv-step .dot {
-  width: 32px; height: 32px; border-radius: 50%; flex: none;
-  display: grid; place-items: center; background: var(--well);
-  font: 600 var(--t-mono) var(--f-mono); color: var(--fg);
-  transition: background var(--dur) var(--ease);
-}
-.cv-step .lbl {
-  font: 500 var(--t-meta)/1.3 var(--f-body); color: var(--fg-muted);
-  transition: color var(--dur) var(--ease);
-}
-.cv-step:hover .dot, .cv-step:focus-visible .dot { background: var(--rs-neutral-700); }
-.cv-step:hover .lbl, .cv-step:focus-visible .lbl { color: var(--fg); }
-.cv-step[aria-current] .dot { background: var(--rs-accent-purple); color: var(--ink); }
-/* every station looks pressable at rest: a 1px ring on its dot, on the track and on the rail.
-   Hover and the current station keep their fills; the current ring takes the fill's colour. */
-.cv-step .dot, .r-step .dot { border: 1px solid var(--line-strong); }
-.cv-step[aria-current] .dot, .r-step[aria-current] .dot { border-color: var(--rs-accent-purple); }
-.cv-step[aria-current] .lbl { color: var(--fg); }
-
-/* the gate is a barrier, not a station: its line runs the whole height of the canvas, from
-   the Method lane to the Tooling lane, across the track on the seam. The lock and the label
-   sit at the top, above the stations, so nothing of it lines up with the dots. */
-.canvas > .cv-gate { z-index: 2; }
-.cv-gate {
-  grid-column: var(--c); grid-row: 2 / 6;
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  gap: var(--s-1); padding-top: var(--s-2); text-decoration: none;
-}
-.cv-gate .bar {
-  position: absolute; top: 0; bottom: 0; left: 50%; width: 6px; margin-left: -3px;
-  background: var(--rs-accent-purple);
-}
-.cv-gate .lbl {
-  position: relative; padding: 0 4px; background: var(--surface); white-space: nowrap;
-  font: 600 var(--t-mono) var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--fg-muted); transition: color var(--dur) var(--ease);
-}
-.cv-gate .tile { position: relative; order: -1; border-radius: var(--r-sm); }
-.cv-gate:hover .lbl, .cv-gate:focus-visible .lbl { background: var(--rs-neutral-700); color: var(--fg); }
-
-/* where you are: a purple badge on the open area, the purple dot on the open step */
-.band[aria-current] { background: var(--rs-neutral-700); color: var(--fg); }
-.band .badge { margin-left: auto; }
-.cv-gate[aria-current] .lbl {
-  background: var(--rs-accent-purple); color: var(--ink);
-  border-radius: var(--r-pill); padding: 3px 8px;
-}
-.canvas.on-procedure .wire.track { stroke: var(--rs-accent-purple); }
-.canvas.has-hot.on-procedure .wire.track:not(.lit) { stroke: var(--line-strong); }
-
-/* levels 1 and 2, open on the canvas under the track */
-.canvas, .cv-step, .cv-gate, .cv-detail { scroll-margin-top: var(--s-4); }
-.cv-detail { position: relative; margin-top: var(--s-10); }
-/* the outgoing detail while the new one fades in over it */
-.dghost { position: absolute; left: 0; right: 0; pointer-events: none; }
-.cv-detail .keys { font: 500 var(--t-meta) var(--f-body); color: var(--fg-subtle); margin-bottom: var(--s-4); }
-.dhead { display: grid; gap: var(--s-4); }
-.dhead .meta { display: flex; gap: var(--s-2); flex-wrap: wrap; }
-.dtitle { font-size: var(--t-title); }
-.cv-detail h3.sh { margin-top: var(--s-10); }
-.cv-detail .next { margin-top: var(--s-10); }
-
-/* narrow: the same canvas, turned. Keep the width in step with VERTICAL in MapView.tsx */
-@media (max-width: 999px) {
-  .canvas {
-    grid-template-columns: 40px minmax(0, 1fr) 40px;
-    grid-template-rows: none;
-    column-gap: var(--s-5); row-gap: var(--s-2);
-  }
-  .band { flex-direction: column; justify-content: flex-start; gap: var(--s-3); padding: 0 0 var(--s-4); }
-  .band b { writing-mode: vertical-rl; }
-  .band .blurb {
-    position: absolute; width: 1px; height: 1px; overflow: hidden;
-    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
-  }
-  .cv-method { grid-column: 3; grid-row: 1 / span var(--rows); }
-  .cv-tooling { grid-column: 1; grid-row: 1 / span var(--rows); }
-
-  .cv-phase {
-    grid-column: 2; grid-row: var(--r);
-    border-top: 0; border-right: 2px solid var(--line-strong);
-    margin: 0; padding: var(--s-4) var(--s-3) var(--s-1) 48px; text-align: left;
-  }
-  .cv-step {
-    grid-column: 2; grid-row: var(--r);
-    flex-direction: row; gap: var(--s-4); padding: 0; text-align: left;
-  }
-  /* turned, the barrier runs across from the Tooling lane to the Method lane, and its lock
-     sits at the Method end, away from the column of station dots */
-  .cv-gate {
-    grid-column: 2; grid-row: var(--r);
-    flex-direction: row; justify-content: flex-end; gap: var(--s-3); padding: var(--s-2) 0;
-  }
-  .cv-gate .bar { top: 50%; bottom: auto; left: -20px; right: -20px; width: auto; height: 6px; margin: -3px 0 0; }
-  .cv-gate .tile { order: 1; margin: 0; }
-  .band .badge { display: none; }
-  .canvas.bands-low .band { justify-content: flex-end; padding: var(--s-4) 0 0; }
-  /* the detail opens inside the track, under its node, across the whole canvas */
-  .canvas > .cv-detail { z-index: 3; }
-  .cv-detail {
-    grid-column: 1 / -1; grid-row: var(--r);
-    margin: var(--s-2) 0; padding: var(--s-4) 0 var(--s-6); background: var(--surface);
-  }
-}
-
-@media (min-width: 1000px) {
-  .canvas {
-    --surface: var(--surface-2); --well: var(--surface-1);
-    background: var(--surface); border-radius: var(--r-lg); padding: var(--s-6);
-  }
-  /* every label has room for two lines and breaks them evenly, so the labels line up above
-     their dots whatever their length; a short one sits on the lower line */
-  .cv-step .lbl {
-    display: grid; align-content: end; min-height: calc(2 * 1.3em);
-    text-wrap: balance;
-  }
-}
-/* where the page is narrowest and still wide, the stations take the room the gaps had */
-@media (min-width: 1000px) and (max-width: 1135px) {
-  .canvas { column-gap: var(--s-1); padding-inline: var(--s-4); }
-}
-
-/* ---- the rail: wide, with a detail open, the track collapses to a column at the side ----
-   The rail holds still while the detail beside it scrolls; it is the only thing that does.
-   Method above, the stations, Tooling below. The line runs through the station dots, from the
-   first to the last (MapView marks the rows from / through / to). Narrow there is no rail. */
-.stage.railed {
-  display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: var(--s-10);
-  align-items: start; scroll-margin-top: var(--s-6);
-}
-.stage.railed .cv-detail { margin-top: 0; }
-.rail {
-  --surface: var(--surface-2); --well: var(--surface-1);
-  position: sticky; top: var(--s-6);
-  max-height: calc(100vh - 2 * var(--s-6)); overflow-y: auto;
-  display: flex; flex-direction: column; gap: var(--s-2);
-  background: var(--surface); border-radius: var(--r-lg); padding: var(--s-3);
-}
-.r-band {
-  display: flex; align-items: center; gap: var(--s-3); text-decoration: none;
-  padding: 6px 10px 6px 6px; border-radius: var(--r-md); background: var(--well);
-  transition: background var(--dur) var(--ease);
-}
-.r-band b { font: 700 var(--t-body) var(--f-display); letter-spacing: -0.02em; }
-.r-band .tile { border-radius: var(--r-sm); }
-.r-band:hover, .r-band:focus-visible, .r-band[aria-current] { background: var(--rs-neutral-700); }
-.r-band.muted, .r-gate.muted { opacity: 0.32; }
-
-.r-track { display: flex; flex-direction: column; padding: var(--s-1) 0; }
-.r-track > * { position: relative; }
-/* the line, in the dot column: 24px dots, 6px in from the row's edge */
-.r-track > .through::before, .r-track > .from::before, .r-track > .to::before {
-  content: ""; position: absolute; left: 17px; width: 2px; margin-left: -1px;
-  top: 0; bottom: 0; background: var(--line-strong);
-}
-.r-track > .from::before { top: 50%; }
-.r-track > .to::before { bottom: 50%; }
-.rail.on-procedure .r-track > *::before { background: var(--rs-accent-purple); }
-
-.r-phase {
-  padding: var(--s-3) 0 var(--s-1) 42px;
-  font: 600 var(--t-mono) var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase;
+.kicker {
+  font: 700 var(--t-mono) var(--f-mono); letter-spacing: 0.15em; text-transform: uppercase;
   color: var(--fg-subtle);
 }
-.r-step {
-  display: flex; align-items: center; gap: var(--s-3); text-decoration: none;
-  padding: 4px 6px; border-radius: var(--r-sm); min-height: 32px;
-  transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease);
+.kicker.lime { color: var(--rs-primary-500); }
+.pill {
+  display: inline-flex; align-items: center; gap: var(--s-2); text-decoration: none;
+  padding: 10px 18px; border-radius: var(--r-pill);
+  background: var(--surface-2); color: var(--fg); font: 600 var(--t-meta) var(--f-body);
 }
-.r-step .dot {
-  position: relative; z-index: 1; flex: none;
-  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--well); font: 600 var(--t-mono) var(--f-mono); color: var(--fg);
-  transition: background var(--dur) var(--ease);
-}
-.r-step .lbl { font: 500 var(--t-meta)/1.25 var(--f-body); color: var(--fg-muted); }
-.r-step:hover .dot, .r-step:focus-visible .dot { background: var(--rs-neutral-700); }
-.r-step:hover .lbl, .r-step:focus-visible .lbl, .r-step[aria-current] .lbl { color: var(--fg); }
-.r-step[aria-current] .dot { background: var(--rs-accent-purple); color: var(--ink); }
+/* lime carries its own ink, set here, never inherited from the theme */
+.pill.lime { background: var(--rs-primary-500); color: var(--rs-primary-ink); }
 
-/* the gate in the rail: a barrier straight across, not a station */
-.r-gate {
-  display: flex; align-items: center; gap: var(--s-2); text-decoration: none;
-  margin: var(--s-2) 0; padding: 2px 6px; min-height: 28px;
+/* the landing */
+.hero-title { font-size: var(--t-hero); max-width: 11ch; margin-top: var(--s-12); }
+.landing .lede { max-width: 560px; margin-top: var(--s-6); line-height: 1.5; }
+.tiles {
+  list-style: none; margin: var(--s-12) 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
 }
-.r-gate .bar {
-  position: absolute; left: -12px; right: -12px; top: 50%; height: 4px; margin-top: -2px;
-  background: var(--rs-accent-purple);
+/* each area is its colour, whole: neutral-900 text on it, never the lime ink */
+.tile-area {
+  display: flex; flex-direction: column; height: 188px; padding: 20px; border-radius: 20px;
+  color: var(--rs-neutral-900); text-decoration: none;
 }
-.r-gate .tile { position: relative; z-index: 1; border-radius: var(--r-xs); }
-.r-gate .lbl {
-  position: relative; z-index: 1; padding: 2px 6px; border-radius: var(--r-pill);
-  background: var(--surface); white-space: nowrap;
-  font: 600 var(--t-mono) var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--fg-muted); transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+.tile-area .key {
+  font: 700 var(--t-mono) var(--f-mono); letter-spacing: 0.15em; text-transform: uppercase;
+  opacity: 0.55;
 }
-.r-gate:hover .lbl, .r-gate:focus-visible .lbl { background: var(--rs-neutral-700); color: var(--fg); }
-.r-gate[aria-current] .lbl { background: var(--rs-accent-purple); color: var(--ink); }
+.tile-area .name { margin-top: auto; font: 700 var(--t-section)/1.1 var(--f-display); letter-spacing: -0.02em; }
+.tile-area .blurb { margin-top: var(--s-1); font: 500 var(--t-meta)/1.4 var(--f-body); opacity: 0.72; }
+@media (max-width: 999px) {
+  .stage { padding: var(--s-6) var(--page-pad) var(--s-16); }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) { .tiles { grid-template-columns: 1fr; } }
 
-/* ---- motion: 240ms, the one ease, nothing bounces, nothing moves the page by itself ----
-   Connectors draw in once on first paint (pathLength="1" makes the dash the whole wire).
-   When a path rebuilds the track, leaving steps and their wires fade out, then arriving ones
-   fade in. Under reduced motion none of this runs and everything is simply there. */
-.cv-step.leaving, .r-step.leaving, .wire.leaving { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .wires.drawing .wire {
-    stroke-dasharray: 1; stroke-dashoffset: 1;
-    animation: wire-draw var(--dur) var(--ease) forwards;
-  }
-  .wire.enter { animation: wire-in var(--dur) var(--ease) both; }
-  .cv-step.entering, .r-step.entering { animation: node-in var(--dur) var(--ease) both; }
-  /* the track and the rail turn into each other with a fade */
-  .rail, .canvas.unrail { animation: node-in var(--dur) var(--ease) both; }
-}
-@keyframes wire-draw { to { stroke-dashoffset: 0; } }
-@keyframes wire-in { from { opacity: 0; } }
-@keyframes node-in { from { opacity: 0; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .canvas, .canvas *, .rail, .rail * { transition: none !important; animation: none !important; }
-}
+/* levels 1 and 2, until they get their own stages */
+.dhead { display: grid; gap: var(--s-4); }
+.dhead .meta { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.dtitle { font-size: var(--t-title); line-height: 1; }
+.stage h3.sh { margin-top: var(--s-10); }
+.stage .next { margin-top: var(--s-10); }
 
 /* ---- step panel ---- */
 .panel { background: var(--surface-2); border-radius: var(--r-lg); overflow: hidden; margin-top: var(--s-6); }
@@ -439,7 +186,7 @@ h2.sh::after, h3.sh::after { content: ""; flex: 1; height: 1px; background: var(
 
 /* ---- footer ---- */
 .foot {
-  max-width: var(--page-max); margin: 0 auto; padding: var(--s-6) var(--page-pad) var(--s-12);
+  max-width: 1120px; padding: var(--s-6) 22px var(--s-12);
   border-top: 1px solid var(--line); display: flex; justify-content: space-between;
   gap: var(--s-4); flex-wrap: wrap; color: var(--fg-subtle); font-size: var(--t-meta);
 }

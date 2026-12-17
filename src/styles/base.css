@@ -29,7 +29,6 @@ button { font-family: inherit; }
 
 code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 
-.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--page-pad) var(--s-24); }
 .lede { font-size: var(--t-lede); color: var(--fg-muted); max-width: 62ch; }
 .muted { color: var(--fg-muted); }
 .subtle { color: var(--fg-subtle); }
@@ -147,7 +146,7 @@ code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 .tile { border-radius: var(--r-md); display: grid; place-items: center; flex: none; }
 
 /* Reduced motion: every transition and animation on the site becomes instant. Nothing is
-   hidden behind motion, so nothing goes missing; the canvas has its own rule in views.css. */
+   hidden behind motion, so nothing goes missing. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0s !important;
