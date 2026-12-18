@@ -62,7 +62,7 @@ export default function App() {
           ) : currentStep ? (
             <StepView step={currentStep} sequence={sequence} link={(s) => link(s.slug)} close={closeHref} />
           ) : currentArea ? (
-            <AreaView area={currentArea} link={(a) => href({ name: 'area', id: a.id, path: path?.id })} close={closeHref} />
+            <AreaView area={currentArea} close={closeHref} />
           ) : (
             <div className="stage"><p className="lede">{MAP.detail.notFound}</p></div>
           )}

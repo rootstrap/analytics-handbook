@@ -3,32 +3,24 @@ import { TOOLS, LAYERS, PLUG_CHECKLIST, OPEN_ITEMS } from '@/data/tools'
 import { MAP } from '@/data/map'
 import type { Area } from '@/data/types'
 import { rich } from '@/lib/rich'
-import { AREAS } from '@/data/areas'
 import { Badge } from '@/components/Badge'
 import { CoverageBar } from '@/components/CoverageBar'
 
 const D = MAP.detail
 
 /**
- * The stage of an area, with the step stage's anatomy: a top bar with a pill to the next area,
+ * The stage of an area, with the step stage's anatomy: a top bar with a pill back to the map,
  * the title, then the area's content. The dock's header names the area.
  */
-export function AreaView({ area, link, close }: { area: Area; link: (a: Area) => string; close: string }) {
-  const i = AREAS.indexOf(area)
-  const next = AREAS[i + 1]
+export function AreaView({ area, close }: { area: Area; close: string }) {
   return (
     <article className="stage area-stage" aria-labelledby="stage-title">
       <header className="topbar">
         <p className="kicker">{D.kicker(area.title)}</p>
-        {next ? (
-          <a className="pill" href={link(next)}>
-            {next.title} <span aria-hidden="true">→</span>
-          </a>
-        ) : (
-          <a className="pill" href={close}>
-            {D.close} {D.closeTarget.toLowerCase()}
-          </a>
-        )}
+        {/* areas are not a sequence, so there is no next one: the way on is back to the map */}
+        <a className="pill" href={close}>
+          {D.close} {D.closeTarget.toLowerCase()}
+        </a>
       </header>
 
       <h1 className="stage-title" id="stage-title">{area.title}</h1>
@@ -40,9 +32,8 @@ export function AreaView({ area, link, close }: { area: Area; link: (a: Area) =>
           {s.body && <div className="prose">{s.body.map((b, i) => <p key={i}>{rich(b)}</p>)}</div>}
           {s.blocks && (
             <ol className="numbered">
-              {s.blocks.map((b, i) => (
+              {s.blocks.map((b) => (
                 <li key={b.title} className="block">
-                  <span className="kicker">{String(i + 1).padStart(2, '0')}</span>
                   <h3>{b.title}</h3>
                   <p>{rich(b.body)}</p>
                 </li>

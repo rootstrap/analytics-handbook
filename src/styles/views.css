@@ -137,10 +137,10 @@ h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .practice p { margin-top: var(--s-3); color: var(--fg-muted); max-width: 68ch; }
 @media (max-width: 767px) { .pair { grid-template-columns: 1fr; } }
 
-/* blocks read in order, numbered: as many across as the stage has room for */
+/* blocks read in order (numbers belong to the steps alone): as many across as the stage has room for */
 .numbered { list-style: none; padding: 0; display: grid; gap: 14px;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-.numbered h3 { margin-top: var(--s-3); font: 700 var(--t-lede)/1.25 var(--f-display); letter-spacing: -0.01em; }
+.numbered h3 { margin-top: 0; font: 700 var(--t-lede)/1.25 var(--f-display); letter-spacing: -0.01em; }
 
 /* ---- the stage of an area ---- */
 .area-lede { margin-top: var(--s-6); line-height: 1.5; }
