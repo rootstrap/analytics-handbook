@@ -15,7 +15,7 @@ export const TOOLS: ToolRow[] = [
   {
     name: 'Anything else',
     coverage: ['no', 'no', 'no', 'no', 'no'],
-    note: 'Six of the eleven steps already work. Write one plug and one adapter and the other five light up. Nothing in the method changes.',
+    note: 'The steps that do not depend on the tool already work. Write one plug and one adapter and the rest light up. Nothing in the method changes.',
   },
 ]
 

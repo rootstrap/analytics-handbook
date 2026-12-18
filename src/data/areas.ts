@@ -20,7 +20,7 @@ export const AREAS: Area[] = [
         heading: 'The Short Version',
         body: [
           'Analytics is **opt-in per project**. One line turns it on, and nothing downstream exists until it does.',
-          'When it is on, a **measurement contract** becomes part of the Ground Truth from intake: five or six metrics, the events that make them computable, and what must never be tracked.',
+          'When it is on, a **measurement contract** becomes part of the Ground Truth from intake: six to ten metrics, the events that make them computable, and what must never be tracked.',
           'A person approves it. From there each feature **declares the events it fires**, the tracking code lands at that feature’s close, and QA proves in the tool that the event actually arrived.',
           'The method **never names a vendor**. Metrics carry abstract chart shapes, and everything specific to your analytics tool lives in two files.',
           'Today only **one tool** has both files. Another can be planned and instrumented but not verified.',
@@ -29,7 +29,7 @@ export const AREAS: Area[] = [
       {
         heading: 'Three jobs',
         body: [
-          '**Job A, metrics.** From what the product is for, to five or six metrics that answer real questions. Each one carries the question it answers in the client’s own words, a definition precise enough to argue with, an abstract chart shape, an owner, a confidence level, and what to do if the number halves.',
+          '**Job A, metrics.** From what the product is for, to six to ten metrics that answer real questions. Each one carries the question it answers in the client’s own words, a definition precise enough to argue with, an abstract chart shape, an owner, a confidence level, and what to do if the number halves.',
           '**Job B, journeys.** The flows a person actually takes, step by step, so a metric can name the step it measures. Skipping this is survivable and has a cost: see what the reference project learned.',
           '**Job C, instrumentation.** From metrics and journeys to an event registry: what fires, where from, with which properties, and the field-level list of what is never sent.',
         ],
@@ -74,12 +74,12 @@ export const AREAS: Area[] = [
     icon: 'plug',
     accent: 'sky',
     intro:
-      'The method never names a vendor. Everything tool-specific lives in two files, which is why adding a tool is a bounded job rather than a rewrite. Four of the eleven steps read the plug; one reads the adapter.',
+      'The method never names a vendor. Everything tool-specific lives in two files, which is why adding a tool is a bounded job rather than a rewrite. Five of the eleven steps depend on the tool: four read the plug (04, 05, 08, 09) and one reads the adapter (10). The other six work with nothing written.',
     sections: [
       {
         heading: 'Starting on a Project',
         blocks: [
-          { title: 'The agent drafts, you approve', body: 'The skill reads the repository and drafts five or six candidate metrics with the events behind them. Your job is to approve or adjust that draft, not to write it from nothing. Almost everything that follows is a review, which is why eleven steps is less work than it sounds.' },
+          { title: 'The agent drafts, you approve', body: 'The skill reads the repository and drafts six to ten candidate metrics with the events behind them. Your job is to approve or adjust that draft, not to write it from nothing. Almost everything that follows is a review, which is why eleven steps is less work than it sounds.' },
           { title: 'Which tool, and why', body: 'Mixpanel is the recommended default: its connector already exists in the delivery system and its verification path is already built, so a project that picks it starts with both files written and all eleven steps available. Amplitude is the alternative, with the gap described below. Anything else needs a plug and an adapter written first.' },
           { title: 'Creating the account', body: 'The account is created on our side, with its data region set to the United States for data policy and compliance, and the client is handed admin once it is set up. Region is fixed at creation, so this is a decision rather than a setting: moving it later is a migration.' },
           { title: 'Events are tagged automatically', body: 'The delivery system tags the events on each ticket as capabilities are specified. There is no manual tagging pass and no spreadsheet to keep in sync with the code.' },
@@ -143,7 +143,7 @@ export const AREAS: Area[] = [
       {
         heading: 'What it taught us',
         body: [
-          '**Skipping the journeys leaves every metric unbindable.** Job B was never run, so no metric names a flow step. All eight are approved, and all eight sit in backlog waiting for an event binding. A perfect plan nothing can attach to. The contract says so itself, in its own sufficiency check.',
+          '**Skipping the journeys leaves every metric unbindable.** Job B was never run, so no metric names a flow step. All eight metrics are approved, and all eight sit in backlog waiting for an event binding. A perfect plan nothing can attach to. The contract says so itself, in its own sufficiency check.',
           '**A filled row is not a decided row.** All six destination rows were answered, but the time zone basis was, in the contract’s own words, assumed by default rather than chosen. The gate checks that a row has a value; it cannot check that someone weighed it. The confidence field is where that honesty has to go, and here it did.',
           '**Tool knowledge found in QA landed in the project, not the plug.** That the service account lives outside the repo, that the id key differs per environment and rotating it makes everyone a new user, that a QA session without an email gets a random id on every event. All discovered one stop at a time and written into that project’s own QA recipe, when all of it is true for the next project on the same tool.',
           '**Declared is not instrumented.** Eight events declared by the capabilities, four actually being sent, all of them server-side. The client events the status-view metrics depend on are still waiting on their close.',

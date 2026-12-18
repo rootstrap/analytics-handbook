@@ -34,10 +34,10 @@ export function MapView({ route }: { route: Route }) {
       <p className="lede">{MAP.lede}</p>
 
       <ul className="tiles">
-        {AREAS.map((a, i) => (
+        {AREAS.map((a) => (
           <li key={a.id}>
             <a className="tile-area" href={href({ name: 'area', id: a.id, path: path?.id })} style={{ background: ACCENT(a.accent) }}>
-              <span className="key">{String(i + 1).padStart(2, '0')} / {a.title}</span>
+              <span className="key">{a.title}</span>
               <span className="name">{a.title}</span>
               <span className="blurb">{a.blurb}</span>
             </a>

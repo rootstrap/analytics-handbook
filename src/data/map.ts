@@ -49,7 +49,7 @@ export const MAP = {
   },
   /** The stage of an area, and what both stages share. */
   detail: {
-    kicker: (n: number, total: number) => `The handbook · Area ${String(n).padStart(2, '0')} of ${String(total).padStart(2, '0')}`,
+    kicker: (title: string) => `The handbook · ${title}`,
     close: 'Back to',
     closeTarget: 'The map',
     notFound: 'Nothing on the map by that name.',
@@ -57,7 +57,7 @@ export const MAP = {
     procedureHint: 'A dot marks a step that needs to know your tool.',
     toolingLayers: 'Where Tool Knowledge Lives',
     toolingReady: 'Which Tools Are Ready',
-    toolingReadyHint: (steps: string) => `The five tool-dependent steps: ${steps}.`,
+    toolingReadyHint: (steps: string) => `One column per tool-dependent step: ${steps}.`,
     toolingAdd: 'Adding a Tool',
     unblocks: (n: string) => `Unblocks step ${n}`,
     openItems: 'Open Items',

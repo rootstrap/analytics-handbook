@@ -19,7 +19,7 @@ export function AreaView({ area, link, close }: { area: Area; link: (a: Area) =>
   return (
     <article className="stage area-stage" aria-labelledby="stage-title">
       <header className="topbar">
-        <p className="kicker">{D.kicker(i + 1, AREAS.length)}</p>
+        <p className="kicker">{D.kicker(area.title)}</p>
         {next ? (
           <a className="pill" href={link(next)}>
             {next.title} <span aria-hidden="true">→</span>
