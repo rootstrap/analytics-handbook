@@ -60,7 +60,7 @@ export const AREAS: Area[] = [
   {
     id: 'procedure',
     title: 'Procedure',
-    blurb: 'Eleven steps in four phases, each with its reason.',
+    blurb: 'Plan, set up, build, keep it true. Each step with its reason.',
     icon: 'steps',
     accent: 'yellow-soft',
     intro:
@@ -126,7 +126,7 @@ export const AREAS: Area[] = [
   {
     id: 'example',
     title: 'Example',
-    blurb: 'One real project that ran all eleven steps.',
+    blurb: 'One real project that ran the whole procedure, start to verified event.',
     icon: 'flask',
     accent: 'turquoise',
     intro:

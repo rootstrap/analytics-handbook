@@ -19,7 +19,7 @@ export const MAP = {
   start: (n: string) => `Start at step ${n}`,
   title: 'How We Instrument a Product',
   lede:
-    'Eleven steps from an empty project to a verified event. Start from the map, or pick what you are here to do and see only the parts you touch.',
+    'From a product that measures nothing to an event you can prove arrived. Plan it, set it up, build it, keep it true. Pick what you are here to do and see only the parts you touch.',
   pathsHeading: 'What are you here to do',
   gates: {
     label: '2 Gates',
@@ -53,7 +53,7 @@ export const MAP = {
     close: 'Back to',
     closeTarget: 'The map',
     notFound: 'Nothing on the map by that name.',
-    procedureList: 'Eleven Steps, Four Phases',
+    procedureList: 'Four Phases',
     procedureHint: 'A dot marks a step that needs to know your tool.',
     toolingLayers: 'Where Tool Knowledge Lives',
     toolingReady: 'Which Tools Are Ready',
