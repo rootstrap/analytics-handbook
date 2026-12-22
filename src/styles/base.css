@@ -76,6 +76,14 @@ code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 .dk-step[aria-current] .t { font-weight: 600; }
 /* dimming fades the words, not the row: the number keeps its solid ground over the guide */
 .dk-step.dim .n i, .dk-step.dim .t, .dk-areas a.dim { opacity: 0.42; }
+/* where you came from: the guide from the step before to the open one, in lime. Painted under
+   the rows, so each number's own ground still sits on top of it */
+.dk-phase li { position: relative; }
+.dk-phase li.from::before, .dk-phase li.to::before {
+  content: ""; position: absolute; left: 16px; width: 2px; background: var(--rs-primary-500);
+}
+.dk-phase li.from::before { top: 14px; bottom: 0; }
+.dk-phase li.to::before { top: 0; height: 14px; }
 /* the gates: a barrier across the list, not a step */
 .dk-gates {
   display: flex; align-items: baseline; gap: var(--s-3); margin-top: var(--s-2);
@@ -84,6 +92,9 @@ code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 }
 .dk-gates b { color: var(--rs-accent-purple); flex: none; }
 .dk-gates span { font: 500 var(--t-meta) var(--f-body); color: var(--fg-subtle); }
+/* once the open step is past them, the gates read as passed: solid purple, ink text */
+.dk-gates.passed { background: var(--rs-accent-purple); }
+.dk-gates.passed b, .dk-gates.passed span { color: var(--rs-neutral-900); }
 .dk-areas {
   list-style: none; margin: 0; padding: var(--s-4) 0 0; border-top: 1px solid var(--line);
   display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-1);
@@ -156,7 +167,7 @@ code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 @media (prefers-reduced-motion: no-preference) {
   .tile-area { transition: transform var(--dur) var(--ease); }
   .tile-area:hover, .tile-area:focus-visible { transform: translateY(-3px); }
-  .dk-step, .dk-step .n, .dk-areas a { transition: background var(--dur) var(--ease); }
+  .dk-step, .dk-step .n, .dk-areas a, .dk-gates { transition: background var(--dur) var(--ease); }
   .stage-in { animation: stage-in 160ms var(--ease) both; }
 }
 @keyframes stage-in { from { opacity: 0; } }

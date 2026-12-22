@@ -26,6 +26,13 @@ export function Dock({ route }: { route: Route }) {
   const dim = (n: string) =>
     pathSteps ? !pathSteps.some((s) => s.n === n) : !!currentStep && currentStep.n !== n
 
+  // The guide does a job: the stretch from the step before to the open one is lit, and the
+  // gates fill once the open step is past them.
+  const at = currentStep ? STEPS.indexOf(currentStep) : -1
+  const from = at > 0 ? STEPS[at - 1] : undefined
+  const seam = STEPS.filter((s) => s.phase === MAP.gates.after).at(-1)!
+  const pastGates = at > STEPS.indexOf(seam)
+
   const heading = currentStep ? D.stepsArea : currentArea ? currentArea.title : D.start
   const section = currentStep ? `${D.section} · ${currentStep.phase}` : D.section
 
@@ -54,7 +61,7 @@ export function Dock({ route }: { route: Route }) {
               <p className="dk-phase-label">{ph}</p>
               <ol>
                 {STEPS.filter((s) => s.phase === ph).map((s) => (
-                  <li key={s.n}>
+                  <li key={s.n} className={s === from ? 'from' : currentStep === s && from ? 'to' : undefined}>
                     <a
                       href={link({ name: 'step', slug: s.slug })}
                       className={`dk-step${dim(s.n) ? ' dim' : ''}`}
@@ -67,7 +74,7 @@ export function Dock({ route }: { route: Route }) {
                 ))}
               </ol>
               {ph === MAP.gates.after && (
-                <p className="dk-gates">
+                <p className={`dk-gates${pastGates ? ' passed' : ''}`}>
                   <b>{MAP.gates.label}</b>
                   <span>{D.gatesNote}</span>
                 </p>
