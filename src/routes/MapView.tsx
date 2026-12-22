@@ -7,6 +7,7 @@ import { href, type Route } from '@/lib/router'
 import { where } from '@/lib/where'
 import { t, fill } from '@/lib/i18n'
 import { glosser } from '@/lib/gloss'
+import { FlowDiagram } from '@/components/FlowDiagram'
 
 const ACCENT = (a: string) => `var(--rs-accent-${a})`
 
@@ -36,6 +37,8 @@ export function MapView({ route }: { route: Route }) {
 
       <h1 className="hero-title">{t(MAP.title)}</h1>
       <p className="lede">{g(MAP.lede)}</p>
+
+      <FlowDiagram path={path?.id} g={g} />
 
       <ul className="tiles">
         {AREAS.map((a) => (

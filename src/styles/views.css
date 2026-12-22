@@ -222,3 +222,105 @@ h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   border-top: 1px solid var(--line); display: flex; justify-content: space-between;
   gap: var(--s-4); flex-wrap: wrap; color: var(--fg-subtle); font-size: var(--t-meta);
 }
+
+/* ---- how it flows: the landing's diagram ---- */
+/* eleven columns need about 900px of stage; below that the same story is told stacked */
+.fd { container-type: inline-size; }
+.fd-wide { display: none; }
+.fd-wide { position: relative; padding-top: 38px; }
+.fd-gtag, .fd-gate { position: absolute; left: calc(100% * var(--gate) / var(--n)); z-index: 3; }
+.fd-gtag {
+  top: 0; transform: translateX(-50%); padding: 6px 10px; border-radius: 6px; white-space: nowrap;
+  background: var(--rs-accent-purple); color: var(--rs-neutral-900);
+  font: 700 var(--t-mono)/1 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.fd-gate { top: 30px; bottom: 0; width: 4px; margin-left: -2px; border-radius: 4px; background: var(--rs-accent-purple); }
+.fd-phases { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-bottom: 14px; }
+.fd-ph { padding: 0 12px 9px 2px; border-bottom: 1px solid var(--line); }
+.fd-ph b, .fd-sph > b, .fd-bandlabel {
+  display: block; font: 700 var(--t-mono) var(--f-mono); letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--fg-subtle);
+}
+.fd-ph i, .fd-sph > i { display: block; margin-top: 6px; font: 400 var(--t-meta)/1.35 var(--f-body); font-style: normal; color: var(--fg-subtle); }
+
+/* who produces each step: the agent in lime, a person in the surface above. The one reading
+   that matters most here: what the agent drafts and what a person decides */
+.fd-actor {
+  height: 18px; padding: 0 7px; border-radius: var(--r-pill); white-space: nowrap;
+  font: 700 var(--t-mono)/18px var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--surface-2); color: var(--fg-muted);
+}
+.fd-actor.agent { background: var(--rs-primary-500); color: var(--rs-primary-ink); }
+
+/* the track: a 1px rail through the middle of eleven 40px stations */
+.fd-track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.fd-track li { position: relative; display: flex; flex-direction: column; align-items: center; }
+.fd-track li::before { content: ""; position: absolute; left: 0; right: 0; top: 47px; height: 1px; background: var(--line); }
+.fd-track li:first-child::before { left: 50%; }
+.fd-track li:last-child::before { right: 50%; }
+.fd-track .fd-actor { margin-bottom: 9px; }
+.fd-track a { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; text-decoration: none; }
+.fd-track .dot {
+  width: 40px; height: 40px; border-radius: var(--r-pill); display: grid; place-items: center;
+  background: var(--surface-1); border: 1px solid var(--line);
+  font: 700 var(--t-meta)/1 var(--f-mono); color: var(--fg-muted);
+}
+.fd-track li.tool .dot { border-color: var(--rs-accent-sky); color: var(--rs-accent-sky); }
+.fd-track .lbl { margin-top: 9px; padding: 0 4px; text-align: center; font: 500 var(--t-meta)/1.3 var(--f-body); color: var(--fg-muted); }
+.fd-track a:hover .dot, .fd-track a:focus-visible .dot { transform: translateY(-2px); }
+.fd-track a:hover .lbl, .fd-track a:focus-visible .lbl { color: var(--fg); }
+
+/* the contract's state along the way */
+.fd-bandlabel { margin: var(--s-9) 0 9px; }
+.fd-band { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+.fd-band li, .fd-sband li { border-radius: 9px; font: 600 var(--t-meta)/1.25 var(--f-body); }
+.fd-band li { display: flex; align-items: center; min-height: 46px; padding: 6px 12px; }
+.fd-band .none, .fd-sband .none { background: var(--surface-2); color: var(--fg-subtle); }
+.fd-band .draft, .fd-sband .draft { background: var(--line); color: var(--fg-muted); }
+.fd-band .approved, .fd-sband .approved { background: var(--rs-primary-500); color: var(--rs-primary-ink); }
+.fd-band .instrumented, .fd-sband .instrumented { background: var(--rs-accent-sky); color: var(--rs-neutral-900); }
+.fd-band .verified, .fd-sband .verified { background: var(--rs-accent-turquoise); color: var(--rs-neutral-900); }
+
+.fd-note { margin-top: 18px; max-width: 84ch; font: 400 var(--t-meta)/1.5 var(--f-body); color: var(--fg-subtle); }
+.fd-note b { color: var(--fg-muted); font-weight: 600; }
+.fd-key {
+  list-style: none; margin: var(--s-6) 0 0; padding: 18px 0 0; border-top: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; gap: var(--s-3) 26px;
+}
+.fd-key li { display: flex; align-items: center; gap: var(--s-2); font: 400 var(--t-meta)/1.3 var(--f-body); color: var(--fg-subtle); }
+.fd-key i { width: 13px; height: 13px; border-radius: 4px; flex: none; }
+.fd-key .agent { background: var(--rs-primary-500); }
+.fd-key .person { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.fd-key .tool { background: var(--rs-accent-sky); }
+.fd-key .gate { background: var(--rs-accent-purple); }
+
+/* stacked: the four phases as cards, the steps as rows, the gates where they fall */
+.fd-stack { display: grid; gap: var(--s-2); }
+.fd-sph { background: var(--surface-2); border-radius: var(--r-lg); padding: var(--s-4); }
+.fd-sph > i { margin-bottom: var(--s-3); }
+.fd-sph ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fd-sph a {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--s-2); align-items: center;
+  padding: 7px 8px; border-radius: var(--r-sm); text-decoration: none;
+  font: 500 var(--t-meta)/1.35 var(--f-body); color: var(--fg-muted);
+}
+.fd-sph a:hover { background: var(--rs-neutral-700); color: var(--fg); }
+.fd-sph em { font: 700 var(--t-mono) var(--f-mono); font-style: normal; color: var(--fg-subtle); }
+.fd-sph li.tool em { color: var(--rs-accent-sky); }
+.fd-sgate {
+  margin: var(--s-1) 0; padding: 8px 10px; border-left: 3px solid var(--rs-accent-purple);
+  background: rgba(186, 153, 255, 0.14); color: var(--rs-accent-purple);
+  font: 700 var(--t-mono)/1.4 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.fd-stack .fd-bandlabel { margin: var(--s-4) 0 var(--s-1); }
+.fd-sband { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.fd-sband li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); min-height: 44px; padding: 8px 14px; }
+.fd-sband em { font: 700 var(--t-mono) var(--f-mono); font-style: normal; letter-spacing: 0.08em; white-space: nowrap; }
+
+/* last, so it wins over the stacked layout's own display */
+@container (min-width: 900px) {
+  .fd-wide { display: block; }
+  .fd-stack { display: none; }
+}
+/* on the stacked cards (surface-2) a person's chip goes one surface up, so it keeps its shape */
+.fd-sph .fd-actor:not(.agent) { background: var(--rs-neutral-700); }

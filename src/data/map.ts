@@ -43,6 +43,47 @@ export const MAP = {
     after: '05',
   },
 
+  /**
+   * The landing's diagram of the whole procedure. The steps, phases and tool steps come from
+   * steps.ts; what is here is only the words around them.
+   */
+  flow: {
+    heading: { en: 'How It Flows', es: 'Cómo fluye' },
+    /** One line per phase: what is decided in it. */
+    phases: {
+      Plan: { en: 'Decide what is worth measuring', es: 'Decidir qué vale la pena medir' },
+      'Set Up': { en: 'Prepare where it lands, then sign', es: 'Preparar dónde cae, y después firmar' },
+      Build: { en: 'Declare, instrument, chart', es: 'Declarar, instrumentar, graficar' },
+      'Prove & Keep': { en: 'Verify, and keep it true', es: 'Verificar, y mantenerlo cierto' },
+    } as Record<Step['phase'], L>,
+    /** The actor chip over each node: who produces the step, by a shorter name. */
+    actor: {
+      rootshift: { en: 'Rootshift', es: 'Rootshift' },
+      operator: { en: 'Operator', es: 'Operator' },
+      engineer: { en: 'Engineer', es: 'Ingeniería' },
+      qa: { en: 'QA', es: 'QA' },
+    } as Record<Actor, L>,
+    bandLabel: { en: 'The contract, as it moves', es: 'El contract, a medida que avanza' },
+    /** What state the contract is in along the way, by the steps each state covers. */
+    band: [
+      { from: '01', to: '01', tone: 'none', text: { en: 'does not exist', es: 'no existe' } },
+      { from: '02', to: '05', tone: 'draft', text: { en: 'draft · editable, nothing built on it', es: 'draft · editable, nada construido encima' } },
+      { from: '06', to: '06', tone: 'approved', text: { en: 'approved · signed', es: 'approved · firmado' } },
+      { from: '07', to: '09', tone: 'instrumented', text: { en: 'instrumented · events being sent', es: 'instrumentado · eventos enviándose' } },
+      { from: '10', to: '11', tone: 'verified', text: { en: 'verified · and re-checked on change', es: 'verificado · y revisado otra vez si algo cambia' } },
+    ] as { from: string; to: string; tone: string; text: L }[],
+    note: {
+      en: 'Approval is the line. Before it the contract is a proposal; after it, it is what code gets built against, and it is never edited in place again. **A change flips the affected parts back, it does not rewrite them.**',
+      es: 'La aprobación es la línea. Antes, el contract es una propuesta; después, es aquello contra lo que se construye el código, y nunca más se edita encima. **Un cambio pasa las partes afectadas a needs-revalidation, no las reescribe.**',
+    },
+    key: {
+      agent: { en: 'Rootshift drafts and proposes', es: 'Rootshift redacta y propone' },
+      person: { en: 'A person decides, signs or verifies', es: 'Una persona decide, firma o verifica' },
+      tool: { en: 'Depends on the tool you chose', es: 'Depende de la herramienta que elegiste' },
+      gate: { en: 'A gate that stops the work', es: 'Un gate que frena el trabajo' },
+    },
+  },
+
   /** The stage of one step. */
   step: {
     kicker: { en: 'The procedure · Step {n} of {total}', es: 'El procedimiento · Paso {n} de {total}' },
