@@ -4,7 +4,7 @@
  * and what the team says out loud. In Spanish, the first time one appears in the prose of a
  * page it carries this short gloss in parentheses; one decision, here, not one per page.
  *
- * `match` is the term as it is written, with its plural where it has one; `many` is the gloss
+ * `match` is the term, with its plural where it has one, in any case; `many` is the gloss
  * for the plural when it differs.
  */
 export interface Term {

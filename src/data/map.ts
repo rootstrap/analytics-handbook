@@ -7,32 +7,32 @@ import type { Actor, L, Step } from './types'
 export const MAP = {
   /** The dock: always on screen, the only place that says where you are. */
   dock: {
-    label: { en: 'The handbook', es: 'The handbook' },
-    section: { en: 'Section', es: 'Section' },
-    start: { en: 'Start here', es: 'Start here' },
-    gatesNote: { en: 'nothing passes unchecked', es: 'nothing passes unchecked' },
+    label: { en: 'The handbook', es: 'El handbook' },
+    section: { en: 'Section', es: 'Sección' },
+    start: { en: 'Start here', es: 'Empezá acá' },
+    gatesNote: { en: 'nothing passes unchecked', es: 'nada pasa sin control' },
     areas: ['method', 'tooling', 'example', 'state'],
-    open: { en: 'Steps', es: 'Steps' },
-    close: { en: 'Close', es: 'Close' },
-    language: { en: 'Language', es: 'Language' },
+    open: { en: 'Steps', es: 'Pasos' },
+    close: { en: 'Close', es: 'Cerrar' },
+    language: { en: 'Language', es: 'Idioma' },
   },
   /** The four phases by the names steps.ts keys them with. */
   phase: {
-    Plan: { en: 'Plan', es: 'Plan' },
-    'Set Up': { en: 'Set Up', es: 'Set Up' },
-    Build: { en: 'Build', es: 'Build' },
-    'Prove & Keep': { en: 'Prove & Keep', es: 'Prove & Keep' },
+    Plan: { en: 'Plan', es: 'Planificar' },
+    'Set Up': { en: 'Set Up', es: 'Configurar' },
+    Build: { en: 'Build', es: 'Construir' },
+    'Prove & Keep': { en: 'Prove & Keep', es: 'Probar y sostener' },
   } as Record<Step['phase'], L>,
   /** The landing stage. */
   eyebrow: { en: 'Rootstrap · Analytics Handbook', es: 'Rootstrap · Analytics Handbook' },
-  start: { en: 'Start at step {n}', es: 'Start at step {n}' },
-  startFlow: { en: 'Start with how it flows', es: 'Start with how it flows' },
-  title: { en: 'How We Instrument a Product', es: 'How We Instrument a Product' },
+  start: { en: 'Start at step {n}', es: 'Empezá en el paso {n}' },
+  startFlow: { en: 'Start with how it flows', es: 'Empezá por cómo fluye' },
+  title: { en: 'How We Instrument a Product', es: 'Cómo instrumentamos un producto' },
   lede: {
     en: 'From a product that measures nothing to an event you can prove arrived. Plan it, set it up, build it, keep it true. Pick what you are here to do and see only the parts you touch.',
-    es: 'From a product that measures nothing to an event you can prove arrived. Plan it, set it up, build it, keep it true. Pick what you are here to do and see only the parts you touch.',
+    es: 'De un producto que no mide nada a un evento que podés probar que llegó. Planificalo, configuralo, construilo, mantenelo cierto. Elegí qué venís a hacer y mirá solo las partes que tocás.',
   },
-  pathsHeading: { en: 'What are you here to do', es: 'What are you here to do' },
+  pathsHeading: { en: 'What are you here to do', es: 'Qué venís a hacer' },
   gates: {
     label: { en: '2 Gates', es: '2 Gates' },
     /** The barrier is drawn after this phase. */
@@ -41,13 +41,13 @@ export const MAP = {
 
   /** The stage of one step. */
   step: {
-    kicker: { en: 'The procedure · Step {n} of {total}', es: 'The procedure · Step {n} of {total}' },
-    phase: { en: '{name} · Phase {i} of {total}', es: '{name} · Phase {i} of {total}' },
-    actors: { en: 'Who carries it', es: 'Who carries it' },
+    kicker: { en: 'The procedure · Step {n} of {total}', es: 'El procedimiento · Paso {n} de {total}' },
+    phase: { en: '{name} · Phase {i} of {total}', es: '{name} · Fase {i} de {total}' },
+    actors: { en: 'Who carries it', es: 'Quién lo lleva' },
     actor: {
       rootshift: { en: 'Rootshift', es: 'Rootshift' },
-      operator: { en: 'The Operator', es: 'The Operator' },
-      engineer: { en: 'The Engineer', es: 'The Engineer' },
+      operator: { en: 'The Operator', es: 'El Operator' },
+      engineer: { en: 'The Engineer', es: 'Ingeniería' },
       qa: { en: 'QA', es: 'QA' },
     } as Record<Actor, L>,
     /**
@@ -56,35 +56,35 @@ export const MAP = {
      * adapter's five read operations. The file names stay in English in both languages.
      */
     file: { '04': 'plug', '05': 'plug', '08': 'plug', '09': 'plug', '10': 'adapter' } as Record<string, 'plug' | 'adapter'>,
-    needsTool: { en: 'Needs the tool {file}', es: 'Needs the tool {file}' },
-    calloutTitle: { en: 'Depends on the tool you choose', es: 'Depends on the tool you choose' },
-    covers: { en: 'The {file} covers it.', es: 'The {file} covers it.' },
-    needs: { en: 'Needs', es: 'Needs' },
-    produces: { en: 'Produces', es: 'Produces' },
-    what: { en: 'What', es: 'What' },
-    why: { en: 'Why', es: 'Why' },
-    cost: { en: 'If it goes wrong', es: 'If it goes wrong' },
-    inPractice: { en: 'In practice', es: 'In practice' },
+    needsTool: { en: 'Needs the tool {file}', es: 'Necesita el {file} de la herramienta' },
+    calloutTitle: { en: 'Depends on the tool you choose', es: 'Depende de la herramienta que elijas' },
+    covers: { en: 'The {file} covers it.', es: 'El {file} lo cubre.' },
+    needs: { en: 'Needs', es: 'Necesita' },
+    produces: { en: 'Produces', es: 'Produce' },
+    what: { en: 'What', es: 'Qué' },
+    why: { en: 'Why', es: 'Por qué' },
+    cost: { en: 'If it goes wrong', es: 'Si sale mal' },
+    inPractice: { en: 'In practice', es: 'En la práctica' },
   },
   /** The stage of an area, and what both stages share. */
   detail: {
-    kicker: { en: 'The handbook · {title}', es: 'The handbook · {title}' },
-    back: { en: 'Back to the map', es: 'Back to the map' },
-    notFound: { en: 'Nothing on the map by that name.', es: 'Nothing on the map by that name.' },
-    procedureList: { en: 'Four Phases', es: 'Four Phases' },
-    procedureHint: { en: 'A dot marks a step that needs to know your tool.', es: 'A dot marks a step that needs to know your tool.' },
-    toolingLayers: { en: 'Where Tool Knowledge Lives', es: 'Where Tool Knowledge Lives' },
-    toolingReady: { en: 'Which Tools Are Ready', es: 'Which Tools Are Ready' },
-    toolingReadyHint: { en: 'One column per tool-dependent step: {steps}.', es: 'One column per tool-dependent step: {steps}.' },
-    toolingAdd: { en: 'Adding a Tool', es: 'Adding a Tool' },
-    unblocks: { en: 'Unblocks step {n}', es: 'Unblocks step {n}' },
-    openItems: { en: 'Open Items', es: 'Open Items' },
+    kicker: { en: 'The handbook · {title}', es: 'El handbook · {title}' },
+    back: { en: 'Back to the map', es: 'Volver al mapa' },
+    notFound: { en: 'Nothing on the map by that name.', es: 'No hay nada en el mapa con ese nombre.' },
+    procedureList: { en: 'Four Phases', es: 'Cuatro fases' },
+    procedureHint: { en: 'A dot marks a step that needs to know your tool.', es: 'Un punto marca un paso que necesita conocer tu herramienta.' },
+    toolingLayers: { en: 'Where Tool Knowledge Lives', es: 'Dónde vive lo que se sabe de cada herramienta' },
+    toolingReady: { en: 'Which Tools Are Ready', es: 'Qué herramientas están listas' },
+    toolingReadyHint: { en: 'One column per tool-dependent step: {steps}.', es: 'Una columna por cada paso que depende de la herramienta: {steps}.' },
+    toolingAdd: { en: 'Adding a Tool', es: 'Sumar una herramienta' },
+    unblocks: { en: 'Unblocks step {n}', es: 'Desbloquea el paso {n}' },
+    openItems: { en: 'Open Items', es: 'Temas abiertos' },
   },
   /** What a page says about itself to search and to link previews, per locale. */
   meta: {
     description: {
       en: 'From a product that measures nothing to an event you can prove arrived. The method, the per-tool layer, the two gates that stop the work, and one worked example.',
-      es: 'From a product that measures nothing to an event you can prove arrived. The method, the per-tool layer, the two gates that stop the work, and one worked example.',
+      es: 'De un producto que no mide nada a un evento que podés probar que llegó. El método, la capa por herramienta, los dos gates que frenan el trabajo y un ejemplo real.',
     },
   },
 }

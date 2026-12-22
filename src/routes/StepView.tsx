@@ -19,6 +19,7 @@ interface Props {
 /** The stage of one step. The dock already says where it sits, so nothing here repeats it. */
 export function StepView({ step, sequence, link, close }: Props) {
   const next = sequence[sequence.indexOf(step) + 1]
+  // Needs and produces are labels; the glosses start with the prose under them.
   const g = glosser()
   const file = (TOOL_STEPS as readonly string[]).includes(step.n) ? D.file[step.n] : undefined
 
@@ -58,14 +59,14 @@ export function StepView({ step, sequence, link, close }: Props) {
             <>
               <div>
                 <h2 className="kicker">{t(D.needs)}</h2>
-                <p>{g(step.needs)}</p>
+                <p>{t(step.needs)}</p>
               </div>
               <span className="io-arrow" aria-hidden="true">→</span>
             </>
           )}
           <div>
             <h2 className="kicker">{t(D.produces)}</h2>
-            <p>{g(step.produces)}</p>
+            <p>{t(step.produces)}</p>
           </div>
         </div>
       )}
