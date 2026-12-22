@@ -3,6 +3,7 @@ import { MAP } from '@/data/map'
 import type { Step } from '@/data/types'
 import { Sprite } from '@/components/Sprite'
 import { t, fill } from '@/lib/i18n'
+import { href } from '@/lib/router'
 import { glosser } from '@/lib/gloss'
 
 const D = MAP.step
@@ -26,7 +27,10 @@ export function StepView({ step, sequence, link, close }: Props) {
   return (
     <article className="stage step-stage" aria-labelledby="stage-title">
       <header className="topbar">
-        <p className="kicker">{fill(D.kicker, { n: step.n, total: STEPS.length })}</p>
+        <div>
+          <a className="kicker lime home-link" href={href({ name: 'map' })}>{t(MAP.eyebrow)}</a>
+          <p className="kicker">{fill(D.kicker, { n: step.n, total: STEPS.length })}</p>
+        </div>
         {next ? (
           <a className="pill" href={link(next)}>
             {next.n} {t(next.short)} <span aria-hidden="true">→</span>

@@ -49,9 +49,16 @@ a panel. The stage takes the full width. 344px of dock does not belong on a phon
 
 ### The landing
 
-The stage opens on a top bar (the lime eyebrow, and a lime pill that starts at step 01), the
-title at hero size, a short lede, and the six areas as tiles, each one its own colour, whole,
+The stage opens on a top bar (the lime eyebrow, and a lime pill to How It Flows, or to the
+chosen path's first step), the title at hero size, a short lede, then the whole flow drawn:
+the four phases, who produces each step (Rootshift in lime, a person in the surface above),
+the eleven steps on one track with the tool steps in sky and the gates across it in front of
+the signature, and the contract's state along the way. It is read from steps.ts, and below
+about 900px of stage it stacks. Then the six areas as tiles, each one its own colour, whole,
 with neutral-900 text. Under them, the paths.
+
+The way home is one click from anywhere: "Analytics Handbook" at the top of the dock, the
+dock's title, and the lime eyebrow that now opens every stage.
 
 ### The paths dim the dock
 

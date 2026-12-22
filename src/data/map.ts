@@ -15,6 +15,8 @@ export const MAP = {
     open: { en: 'Steps', es: 'Pasos' },
     close: { en: 'Close', es: 'Cerrar' },
     language: { en: 'Language', es: 'Idioma' },
+    /** Over everything in the dock, on every view: the way home. */
+    home: { en: 'Analytics Handbook', es: 'Analytics Handbook' },
   },
   /** The four phases by the names steps.ts keys them with. */
   phase: {

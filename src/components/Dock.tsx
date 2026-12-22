@@ -25,6 +25,7 @@ export function Dock({ route }: { route: Route }) {
   }, [route])
 
   const link = (r: Route) => href({ ...r, path: path?.id })
+  const home = href({ name: 'map' })
   // Dimmed: off the chosen path; or, with no path, every step but the open one.
   const dim = (n: string) =>
     pathSteps ? !pathSteps.some((s) => s.n === n) : !!currentStep && currentStep.n !== n
@@ -43,8 +44,10 @@ export function Dock({ route }: { route: Route }) {
     <nav className={`dock${open ? ' open' : ''}`} aria-label={t(D.label)}>
       <div className="dk-head">
         <div>
+          {/* the way home, from anywhere; on a phone the bar's title is one too */}
+          <a className="dk-home" href={home}>{t(D.home)}</a>
           <p className="dk-section">{section}</p>
-          <p className="dk-here">{heading}</p>
+          <a className="dk-here" href={home}>{heading}</a>
         </div>
         <div className="dk-tools">
           {/* the language, as two letters: languages, not countries, so no flags. Same page, other locale */}

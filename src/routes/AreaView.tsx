@@ -20,7 +20,10 @@ export function AreaView({ area, close }: { area: Area; close: string }) {
   return (
     <article className="stage area-stage" aria-labelledby="stage-title">
       <header className="topbar">
-        <p className="kicker">{fill(D.kicker, { title: t(area.title) })}</p>
+        <div>
+          <a className="kicker lime home-link" href={href({ name: 'map' })}>{t(MAP.eyebrow)}</a>
+          <p className="kicker">{fill(D.kicker, { title: t(area.title) })}</p>
+        </div>
         {/* areas are not a sequence, so there is no next one: the way on is back to the map */}
         <a className="pill" href={close}>
           {t(D.back)}

@@ -28,7 +28,7 @@ export function MapView({ route }: { route: Route }) {
   return (
     <div className="stage landing">
       <header className="topbar">
-        <p className="kicker lime">{t(MAP.eyebrow)}</p>
+        <a className="kicker lime home-link" href={href({ name: 'map' })}>{t(MAP.eyebrow)}</a>
         {/* with no path the way in is the story of the contract; a path starts at its own first step */}
         <a className="pill lime" href={pathSteps ? href({ name: 'step', slug: first.slug, path: path?.id }) : href({ name: 'area', id: 'procedure' })}>
           {pathSteps ? fill(MAP.start, { n: first.n }) : t(MAP.startFlow)} <span aria-hidden="true">→</span>

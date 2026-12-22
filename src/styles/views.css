@@ -70,6 +70,10 @@ h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   color: var(--fg-subtle);
 }
 .kicker.lime { color: var(--rs-primary-500); }
+/* the eyebrow is the way home on every stage */
+.home-link { display: inline-block; text-decoration: none; }
+.home-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.topbar .home-link + .kicker { margin-top: var(--s-2); }
 .pill {
   display: inline-flex; align-items: center; gap: var(--s-2); text-decoration: none;
   padding: 10px 18px; border-radius: var(--r-pill);
