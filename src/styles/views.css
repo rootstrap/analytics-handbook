@@ -121,6 +121,19 @@ h2.sh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .actors .then { color: var(--fg-subtle); font: 500 var(--t-meta) var(--f-body); }
 /* sky: what depends on the tool. Its text is neutral-900, never the lime ink */
 .chip.sky { background: var(--rs-accent-sky); color: var(--rs-neutral-900); font-weight: 600; }
+/* what the step needs and what it leaves done: above What and Why, because it is what places you */
+.io {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s-5);
+  align-items: start; margin-top: var(--s-10);
+}
+.io.solo { grid-template-columns: minmax(0, 1fr); }
+.io p { margin-top: var(--s-2); font: 400 var(--t-body)/1.5 var(--f-body); color: var(--fg); max-width: 48ch; }
+.io-arrow { color: var(--fg-subtle); font: 500 var(--t-body) var(--f-body); padding-top: 22px; }
+.io + .pair { margin-top: var(--s-6); }
+@media (max-width: 767px) {
+  .io { grid-template-columns: 1fr; gap: var(--s-3); }
+  .io-arrow { padding-top: 0; transform: rotate(90deg); justify-self: start; }
+}
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: var(--s-10); }
 .block { background: var(--surface-2); border-radius: 18px; padding: 22px; }
 .block p, .callout p, .practice p { font: 400 var(--t-body)/1.5 var(--f-body); }

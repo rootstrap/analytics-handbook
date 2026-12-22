@@ -46,8 +46,26 @@ export function StepView({ step, sequence, link, close }: Props) {
             </li>
           ))}
         </ul>
-        {file && <span className="chip sky">{D.needs(file)}</span>}
+        {file && <span className="chip sky">{D.needsTool(file)}</span>}
       </div>
+
+      {step.produces && (
+        <div className={`io${step.needs ? '' : ' solo'}`}>
+          {step.needs && (
+            <>
+              <div>
+                <h2 className="kicker">{D.needs}</h2>
+                <p>{step.needs}</p>
+              </div>
+              <span className="io-arrow" aria-hidden="true">→</span>
+            </>
+          )}
+          <div>
+            <h2 className="kicker">{D.produces}</h2>
+            <p>{step.produces}</p>
+          </div>
+        </div>
+      )}
 
       <div className="pair">
         <section className="block">

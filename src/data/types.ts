@@ -32,6 +32,13 @@ export interface Step {
   actors: Actor[]
   /** Does it need to know which analytics tool the project uses? */
   needsTool: boolean
+  /**
+   * What has to exist to start, and what is done when it ends. Where a step needs what the one
+   * before produces, it says so in the same words, so the chain reads from inside each page.
+   * Left out where the step's own copy does not support one.
+   */
+  needs?: string
+  produces?: string
   what: string
   why: string
   tool?: string

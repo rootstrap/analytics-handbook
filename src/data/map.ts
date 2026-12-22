@@ -40,9 +40,11 @@ export const MAP = {
      * adapter's five read operations.
      */
     file: { '04': 'plug', '05': 'plug', '08': 'plug', '09': 'plug', '10': 'adapter' } as Record<string, 'plug' | 'adapter'>,
-    needs: (file: string) => `Needs the tool ${file}`,
+    needsTool: (file: string) => `Needs the tool ${file}`,
     calloutTitle: 'Depends on the tool you choose',
     covers: (file: string) => `The ${file} covers it.`,
+    needs: 'Needs',
+    produces: 'Produces',
     what: 'What',
     why: 'Why',
     cost: 'If it goes wrong',
