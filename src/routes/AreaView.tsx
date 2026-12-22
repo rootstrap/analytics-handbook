@@ -29,6 +29,16 @@ export function AreaView({ area, close }: { area: Area; close: string }) {
       {area.sections.map((s) => (
         <section key={s.heading}>
           <h2 className="section">{s.heading}</h2>
+          {s.flow && (
+            <ol className="flow">
+              {s.flow.map((f) => (
+                <li key={f.steps}>
+                  <p>{f.text}</p>
+                  <span className="mono">{f.steps}</span>
+                </li>
+              ))}
+            </ol>
+          )}
           {s.body && <div className="prose">{s.body.map((b, i) => <p key={i}>{rich(b)}</p>)}</div>}
           {s.blocks && (
             <ol className="numbered">

@@ -65,7 +65,21 @@ export const AREAS: Area[] = [
     accent: 'yellow-soft',
     intro:
       'Eleven steps from an empty project to a verified event. Each says what happens, why it is shaped that way, what your tool contributes, and what the reference project actually did.',
-    sections: [],
+    sections: [
+      {
+        heading: 'How It Flows',
+        flow: [
+          { text: 'Nothing exists until a project switches analytics on.', steps: '01' },
+          { text: 'Then one artifact appears: the contract. The agent drafts it as part of the Ground Truth, a person picks the number that matters, and the destination gets decided.', steps: '02 – 04' },
+          { text: 'The tool is set up for real, and two gates hold the seam: approval waits until every destination row is answered, and the first brief carrying approved events waits until the tool’s readiness list is done.', steps: '05 · gates' },
+          { text: 'A person approves the contract. From here it is the thing code gets built against, and it is never edited in place again.', steps: '06' },
+          { text: 'Each feature declares the events it fires, the code sends them at that feature’s close, and the metrics become charts.', steps: '07 – 09' },
+          { text: 'QA asks the tool whether the event actually arrived, as a known user, on a real environment.', steps: '10' },
+          { text: 'When a source changes, only the affected artifacts flip to needs-revalidation, and only those go back to QA.', steps: '11' },
+        ],
+        body: ['The contract is the one thing that moves through all of it; the steps are what move it.'],
+      },
+    ],
   },
   {
     id: 'tooling',

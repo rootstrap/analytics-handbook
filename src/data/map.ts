@@ -17,6 +17,7 @@ export const MAP = {
   /** The landing stage. */
   eyebrow: 'Rootstrap · Analytics Handbook',
   start: (n: string) => `Start at step ${n}`,
+  startFlow: 'Start with how it flows',
   title: 'How We Instrument a Product',
   lede:
     'From a product that measures nothing to an event you can prove arrived. Plan it, set it up, build it, keep it true. Pick what you are here to do and see only the parts you touch.',
