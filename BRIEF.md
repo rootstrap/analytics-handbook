@@ -37,7 +37,7 @@ From 1000px up the dock is fixed at the left, 344px wide, 20px from the edges of
   their numbers. A step is normal, open (lime with its own ink, semibold) or dimmed (.42): three
   states that read without relying on colour. The guide does a job: with a step open, the
   stretch from the step before it is lime, which says where you came from.
-- **The two gates, a barrier across the list** between 06 and 07: a purple rule and "2 Gates,
+- **The two gates, a barrier across the list** between 05 and 06, in front of the signature it holds: a purple rule and "2 Gates,
   nothing passes unchecked". It is not a step and cannot be clicked like one. Once the open step
   is past it, the barrier fills solid purple with ink text: you have been through there.
 - **The areas** Method, Tooling, Example and State, under a rule.

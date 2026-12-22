@@ -35,8 +35,12 @@ export const MAP = {
   pathsHeading: { en: 'What are you here to do', es: 'Qué venís a hacer' },
   gates: {
     label: { en: '2 Gates', es: '2 Gates' },
-    /** The barrier is drawn after this phase. */
-    after: 'Set Up' as Step['phase'],
+    /**
+     * The barrier is drawn after this step: in front of the signature (06), which the first
+     * gate holds until every destination row is answered. The second gate stops the first
+     * brief carrying approved events; one barrier stands for both.
+     */
+    after: '05',
   },
 
   /** The stage of one step. */

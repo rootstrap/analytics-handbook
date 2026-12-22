@@ -256,8 +256,8 @@ export const AREAS: Area[] = [
     icon: 'lock',
     accent: 'purple',
     intro: {
-      en: 'Two gates, and one lifecycle every Ground Truth artifact shares. Both gates sit on the same seam, between deciding and building, which is why that is where a first-time project stalls.',
-      es: 'Dos gates, y un ciclo de vida que comparten todos los artefactos de la Ground Truth. Los dos gates están en el mismo límite, entre decidir y construir, y por eso es ahí donde se traba un proyecto que lo hace por primera vez.',
+      en: 'Two gates, and one lifecycle every Ground Truth artifact shares. Both sit around the signature: the first holds the approval until every destination row is answered, the second holds the first brief carrying approved events until the tool is ready. That is where a first-time project stalls.',
+      es: 'Dos gates, y un ciclo de vida que comparten todos los artefactos de la Ground Truth. Los dos están alrededor de la firma: el primero frena la aprobación hasta que cada fila de destino esté respondida, y el segundo frena el primer brief con eventos approved hasta que la herramienta esté lista. Ahí es donde se traba un proyecto que lo hace por primera vez.',
     },
     sections: [
       {

@@ -11,7 +11,8 @@ const ACCENT = (a: string) => `var(--rs-accent-${a})`
 
 /**
  * The map, as the frame of everything: fixed at the left on a wide screen, never moving.
- * It says where you are, lists the eleven steps by phase with the gates across them, and
+ * It says where you are, lists the eleven steps by phase with the gates across them in front
+ * of the signature, and
  * holds the areas. On a phone it is a bar at the top whose step list opens as a panel.
  */
 export function Dock({ route }: { route: Route }) {
@@ -32,7 +33,7 @@ export function Dock({ route }: { route: Route }) {
   // gates fill once the open step is past them.
   const at = currentStep ? STEPS.indexOf(currentStep) : -1
   const from = at > 0 ? STEPS[at - 1] : undefined
-  const seam = STEPS.filter((s) => s.phase === MAP.gates.after).at(-1)!
+  const seam = STEPS.find((s) => s.n === MAP.gates.after)!
   const pastGates = at > STEPS.indexOf(seam)
 
   const heading = t(currentStep ? procedure.title : currentArea ? currentArea.title : D.start)
@@ -72,7 +73,7 @@ export function Dock({ route }: { route: Route }) {
             <div key={ph} className="dk-phase">
               <p className="dk-phase-label">{t(MAP.phase[ph])}</p>
               <ol>
-                {STEPS.filter((s) => s.phase === ph).map((s) => (
+                {STEPS.filter((s) => s.phase === ph).map((s) => [
                   <li key={s.n} className={s === from ? 'from' : currentStep === s && from ? 'to' : undefined}>
                     <a
                       href={link({ name: 'step', slug: s.slug })}
@@ -82,15 +83,17 @@ export function Dock({ route }: { route: Route }) {
                       <span className="n"><i>{s.n}</i></span>
                       <span className="t">{t(s.title)}</span>
                     </a>
-                  </li>
-                ))}
+                  </li>,
+                  s === seam && (
+                    <li key="gates" className="dk-gates-row">
+                      <p className={`dk-gates${pastGates ? ' passed' : ''}`}>
+                        <b>{t(MAP.gates.label)}</b>
+                        <span>{t(D.gatesNote)}</span>
+                      </p>
+                    </li>
+                  ),
+                ])}
               </ol>
-              {ph === MAP.gates.after && (
-                <p className={`dk-gates${pastGates ? ' passed' : ''}`}>
-                  <b>{t(MAP.gates.label)}</b>
-                  <span>{t(D.gatesNote)}</span>
-                </p>
-              )}
             </div>
           ))}
         </div>

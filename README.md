@@ -8,7 +8,7 @@ the two gates, and one worked example.
 ## What this is
 
 A small website, not a document. The map is a dock fixed at the left that never moves: where
-you are, the eleven steps by phase with the two gates across them, and the areas. Beside it is
+you are, the eleven steps by phase with the two gates across them in front of the signature, and the areas. Beside it is
 the stage, which scrolls and changes: the landing with the six areas as tiles, or a step, or an
 area. Pick what you are here to do and the dock dims the steps and areas that path does not
 need. Each path has its own link, such as `#/path/verifying`; its steps and areas live in

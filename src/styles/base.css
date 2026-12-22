@@ -92,10 +92,12 @@ code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 .dk-phase li.from::before { top: 14px; bottom: 0; }
 .dk-phase li.to::before { top: 0; height: 14px; }
 /* the gates: a barrier across the list, not a step */
+.dk-gates-row { position: relative; padding: var(--s-1) 0; }
 .dk-gates {
-  display: flex; align-items: baseline; gap: var(--s-3); margin-top: var(--s-2);
+  display: flex; align-items: baseline; gap: var(--s-3);
   padding: 8px 10px; border-left: 3px solid var(--rs-accent-purple);
-  background: rgba(186, 153, 255, 0.14);
+  /* solid, so the guide running behind the list does not show through the barrier */
+  background: linear-gradient(rgba(186, 153, 255, 0.14), rgba(186, 153, 255, 0.14)), var(--surface-1);
 }
 .dk-gates b { color: var(--rs-accent-purple); flex: none; }
 .dk-gates span { font: 500 var(--t-meta) var(--f-body); color: var(--fg-subtle); }

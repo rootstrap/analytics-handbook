@@ -13,8 +13,8 @@ const page_ = new URL('public/og.html', root)
 const out = fileURLToPath(new URL('public/og.png', root))
 const tokens = await readFile(new URL('src/styles/tokens.css', root), 'utf8')
 
-const seam = STEPS.filter((s) => s.phase === MAP.gates.after).at(-1)
-if (!seam) throw new Error(`No step in the phase the gates follow: ${MAP.gates.after}`)
+const seam = STEPS.find((s) => s.n === MAP.gates.after)
+if (!seam) throw new Error(`No step for the gates to follow: ${MAP.gates.after}`)
 
 const OG = {
   steps: STEPS.map((s) => s.n),
