@@ -2,6 +2,8 @@ import { STEPS, PHASES, TOOL_STEPS } from '@/data/steps'
 import { MAP } from '@/data/map'
 import type { Step } from '@/data/types'
 import { Sprite } from '@/components/Sprite'
+import { t, fill } from '@/lib/i18n'
+import { glosser } from '@/lib/gloss'
 
 const D = MAP.step
 
@@ -17,36 +19,37 @@ interface Props {
 /** The stage of one step. The dock already says where it sits, so nothing here repeats it. */
 export function StepView({ step, sequence, link, close }: Props) {
   const next = sequence[sequence.indexOf(step) + 1]
+  const g = glosser()
   const file = (TOOL_STEPS as readonly string[]).includes(step.n) ? D.file[step.n] : undefined
 
   return (
     <article className="stage step-stage" aria-labelledby="stage-title">
       <header className="topbar">
-        <p className="kicker">{D.kicker(step.n, STEPS.length)}</p>
+        <p className="kicker">{fill(D.kicker, { n: step.n, total: STEPS.length })}</p>
         {next ? (
           <a className="pill" href={link(next)}>
-            {next.n} {next.short} <span aria-hidden="true">→</span>
+            {next.n} {t(next.short)} <span aria-hidden="true">→</span>
           </a>
         ) : (
           <a className="pill" href={close}>
-            {MAP.detail.close} {MAP.detail.closeTarget.toLowerCase()}
+            {t(MAP.detail.back)}
           </a>
         )}
       </header>
 
-      <p className="kicker phase">{D.phase(step.phase, PHASES.indexOf(step.phase) + 1, PHASES.length)}</p>
-      <h1 className="stage-title" id="stage-title">{step.title}</h1>
+      <p className="kicker phase">{fill(D.phase, { name: t(MAP.phase[step.phase]), i: PHASES.indexOf(step.phase) + 1, total: PHASES.length })}</p>
+      <h1 className="stage-title" id="stage-title">{t(step.title)}</h1>
 
       <div className="chips">
-        <ul className="actors" aria-label={D.actors}>
+        <ul className="actors" aria-label={t(D.actors)}>
           {step.actors.map((a, i) => (
             <li key={a}>
               {i > 0 && <span className="then" aria-hidden="true">→</span>}
-              <span className={`chip actor ${a === 'rootshift' ? 'agent' : ''}`}>{D.actor[a]}</span>
+              <span className={`chip actor ${a === 'rootshift' ? 'agent' : ''}`}>{t(D.actor[a])}</span>
             </li>
           ))}
         </ul>
-        {file && <span className="chip sky">{D.needsTool(file)}</span>}
+        {file && <span className="chip sky">{fill(D.needsTool, { file })}</span>}
       </div>
 
       {step.produces && (
@@ -54,50 +57,50 @@ export function StepView({ step, sequence, link, close }: Props) {
           {step.needs && (
             <>
               <div>
-                <h2 className="kicker">{D.needs}</h2>
-                <p>{step.needs}</p>
+                <h2 className="kicker">{t(D.needs)}</h2>
+                <p>{g(step.needs)}</p>
               </div>
               <span className="io-arrow" aria-hidden="true">→</span>
             </>
           )}
           <div>
-            <h2 className="kicker">{D.produces}</h2>
-            <p>{step.produces}</p>
+            <h2 className="kicker">{t(D.produces)}</h2>
+            <p>{g(step.produces)}</p>
           </div>
         </div>
       )}
 
       <div className="pair">
         <section className="block">
-          <h2 className="kicker">{D.what}</h2>
-          <p>{step.what}</p>
+          <h2 className="kicker">{t(D.what)}</h2>
+          <p>{g(step.what)}</p>
         </section>
         <section className="block">
-          <h2 className="kicker">{D.why}</h2>
-          <p>{step.why}</p>
+          <h2 className="kicker">{t(D.why)}</h2>
+          <p>{g(step.why)}</p>
         </section>
       </div>
 
       {file && step.tool && (
         <aside className="callout sky">
-          <b>{D.calloutTitle}</b>
-          <p>{D.covers(file)} {step.tool}</p>
+          <b>{t(D.calloutTitle)}</b>
+          <p>{fill(D.covers, { file })} {g(step.tool)}</p>
         </aside>
       )}
 
       {step.cost && (
         <section className="block cost">
-          <h2 className="kicker">{D.cost}</h2>
+          <h2 className="kicker">{t(D.cost)}</h2>
           <p>
             <Sprite name="bunny" size={32} className="bun" />
-            <span>{step.cost}</span>
+            <span>{g(step.cost)}</span>
           </p>
         </section>
       )}
 
       <section className="practice">
-        <h2 className="kicker">{D.inPractice}</h2>
-        <p>{step.inPractice}</p>
+        <h2 className="kicker">{t(D.inPractice)}</h2>
+        <p>{g(step.inPractice)}</p>
       </section>
     </article>
   )

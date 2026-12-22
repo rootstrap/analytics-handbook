@@ -1,3 +1,6 @@
+import type { L } from '@/lib/i18n'
+
+export type { L }
 export type AccentName = 'green' | 'pink' | 'purple' | 'sky' | 'turquoise' | 'yellow-soft'
 /** Who carries a step. The Operator is a role in the procedure, not a job title: see Method. */
 export type Actor = 'rootshift' | 'operator' | 'engineer' | 'qa'
@@ -6,27 +9,27 @@ export type BadgeTone = 'purple' | 'green' | 'sky' | 'pink' | 'lime' | 'quiet'
 
 export interface Area {
   id: string
-  title: string
-  blurb: string
+  title: L
+  blurb: L
   icon: string
   accent: AccentName
   /** Level 1: why this area exists and what it holds. */
-  intro: string
+  intro: L
   /** A run of lines told in order, each with the steps it covers; then prose, or blocks read in order. */
   sections: {
-    heading: string
-    flow?: { text: string; steps: string }[]
-    body?: string[]
-    blocks?: { title: string; body: string }[]
+    heading: L
+    flow?: { text: L; steps: string }[]
+    body?: L[]
+    blocks?: { title: L; body: L }[]
   }[]
 }
 
 export interface Step {
   n: string
   slug: string
-  title: string
+  title: L
   /** A two- or three-word label for the node on the map. */
-  short: string
+  short: L
   phase: 'Plan' | 'Set Up' | 'Build' | 'Prove & Keep'
   /** Who carries the step: one or two, in order. First who produces it, then who decides. */
   actors: Actor[]
@@ -37,38 +40,38 @@ export interface Step {
    * before produces, it says so in the same words, so the chain reads from inside each page.
    * Left out where the step's own copy does not support one.
    */
-  needs?: string
-  produces?: string
-  what: string
-  why: string
-  tool?: string
+  needs?: L
+  produces?: L
+  what: L
+  why: L
+  tool?: L
   /**
    * One sentence on what it costs when this step goes wrong, taken from the step's own copy.
    * Only on the steps that bite; Bun appears beside it in the step's panel and nowhere else.
    */
-  cost?: string
+  cost?: L
   /** What the reference project actually did. Anonymised. */
-  inPractice: string
+  inPractice: L
 }
 
 export interface ToolRow {
-  name: string
+  name: L
   /** One entry per tool-dependent step, in the order of TOOL_STEPS. */
   coverage: ('yes' | 'partial' | 'no')[]
-  note: string
+  note: L
 }
 
 export interface OpenItem {
-  title: string
+  title: L
   tone: BadgeTone
-  label: string
-  body: string
+  label: L
+  body: L
 }
 
 export interface PathOption {
   id: string
-  label: string
-  sub: string
+  label: L
+  sub: L
   /** Step numbers this path cares about. Choosing the path rebuilds the track to these. */
   steps: string[]
   /**
@@ -77,5 +80,5 @@ export interface PathOption {
    * A path with no steps opens the first of them, leaves the track whole and dims nothing.
    */
   areas: string[]
-  guidance: string
+  guidance: L
 }

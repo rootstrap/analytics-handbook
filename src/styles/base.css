@@ -50,6 +50,13 @@ code, .mono { font-family: var(--f-mono); font-size: var(--t-meta); }
 .dk-section { color: var(--fg-subtle); }
 .dk-here { font: 700 var(--t-section)/1.1 var(--f-display); letter-spacing: -0.02em; margin-top: var(--s-1); }
 .dk-toggle { display: none; }
+.dk-tools { display: flex; align-items: center; gap: var(--s-3); flex: none; }
+/* the language: two letters, the one in force bright, the other one link away */
+.dk-lang { display: flex; align-items: center; font: 700 var(--t-mono) var(--f-mono); letter-spacing: 0.15em; }
+.dk-lang a { color: var(--fg-subtle); text-decoration: none; padding: 6px 4px; border-radius: var(--r-xs); }
+.dk-lang a + a::before { content: "·"; color: var(--fg-subtle); margin-right: 8px; letter-spacing: 0; }
+.dk-lang a[aria-current] { color: var(--fg); }
+.dk-lang a:not([aria-current]):hover { color: var(--fg-muted); }
 .dk-body { display: flex; flex-direction: column; gap: var(--s-4); flex: 1; min-height: 0; }
 /* only the step list scrolls, and only if it does not fit */
 .dk-steps { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: var(--s-2); }

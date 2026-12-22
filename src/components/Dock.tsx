@@ -4,6 +4,7 @@ import { STEPS, PHASES } from '@/data/steps'
 import { MAP } from '@/data/map'
 import { href, type Route } from '@/lib/router'
 import { where } from '@/lib/where'
+import { t, LOCALES } from '@/lib/i18n'
 
 const D = MAP.dock
 const ACCENT = (a: string) => `var(--rs-accent-${a})`
@@ -15,6 +16,7 @@ const ACCENT = (a: string) => `var(--rs-accent-${a})`
  */
 export function Dock({ route }: { route: Route }) {
   const { path, pathSteps, currentStep, currentArea, lit } = where(route)
+  const procedure = AREAS.find((a) => a.id === 'procedure')!
   const [open, setOpen] = useState(false)
   // Choosing anything closes the phone panel.
   useEffect(() => {
@@ -33,32 +35,42 @@ export function Dock({ route }: { route: Route }) {
   const seam = STEPS.filter((s) => s.phase === MAP.gates.after).at(-1)!
   const pastGates = at > STEPS.indexOf(seam)
 
-  const heading = currentStep ? D.stepsArea : currentArea ? currentArea.title : D.start
-  const section = currentStep ? `${D.section} · ${currentStep.phase}` : D.section
+  const heading = t(currentStep ? procedure.title : currentArea ? currentArea.title : D.start)
+  const section = currentStep ? `${t(D.section)} · ${t(MAP.phase[currentStep.phase])}` : t(D.section)
 
   return (
-    <nav className={`dock${open ? ' open' : ''}`} aria-label={D.label}>
+    <nav className={`dock${open ? ' open' : ''}`} aria-label={t(D.label)}>
       <div className="dk-head">
         <div>
           <p className="dk-section">{section}</p>
           <p className="dk-here">{heading}</p>
         </div>
-        <button
-          type="button"
-          className="dk-toggle"
-          aria-expanded={open}
-          aria-controls="dock-body"
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? D.close : D.open}
-        </button>
+        <div className="dk-tools">
+          {/* the language, as two letters: languages, not countries, so no flags. Same page, other locale */}
+          <div className="dk-lang" role="group" aria-label={t(D.language)}>
+            {LOCALES.map((l) => (
+              <a key={l} href={href({ ...route, lang: l })} hrefLang={l} lang={l} aria-current={(route.lang ?? 'en') === l ? 'true' : undefined}>
+                {l.toUpperCase()}
+              </a>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="dk-toggle"
+            aria-expanded={open}
+            aria-controls="dock-body"
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? t(D.close) : t(D.open)}
+          </button>
+        </div>
       </div>
 
       <div className="dk-body" id="dock-body">
         <div className="dk-steps">
           {PHASES.map((ph) => (
             <div key={ph} className="dk-phase">
-              <p className="dk-phase-label">{ph}</p>
+              <p className="dk-phase-label">{t(MAP.phase[ph])}</p>
               <ol>
                 {STEPS.filter((s) => s.phase === ph).map((s) => (
                   <li key={s.n} className={s === from ? 'from' : currentStep === s && from ? 'to' : undefined}>
@@ -68,15 +80,15 @@ export function Dock({ route }: { route: Route }) {
                       aria-current={currentStep === s ? 'step' : undefined}
                     >
                       <span className="n"><i>{s.n}</i></span>
-                      <span className="t">{s.title}</span>
+                      <span className="t">{t(s.title)}</span>
                     </a>
                   </li>
                 ))}
               </ol>
               {ph === MAP.gates.after && (
                 <p className={`dk-gates${pastGates ? ' passed' : ''}`}>
-                  <b>{MAP.gates.label}</b>
-                  <span>{D.gatesNote}</span>
+                  <b>{t(MAP.gates.label)}</b>
+                  <span>{t(D.gatesNote)}</span>
                 </p>
               )}
             </div>
@@ -94,7 +106,7 @@ export function Dock({ route }: { route: Route }) {
                   aria-current={currentArea?.id === id ? 'page' : undefined}
                 >
                   <i style={{ background: ACCENT(a.accent) }} aria-hidden="true" />
-                  {a.title}
+                  {t(a.title)}
                 </a>
               </li>
             )
