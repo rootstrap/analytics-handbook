@@ -31,12 +31,15 @@ From 1000px up the dock is fixed at the left, 344px wide, 20px from the edges of
 
 - **Where you are.** "Section", and under it the open area, or "Start here" on the landing. With
   a step open it reads "Section · <phase>" over "Procedure". This is the only place that says
-  where you are: the stage has no breadcrumb.
+  where you are: the stage has no breadcrumb. At its right, the language as two letters,
+  EN · ES, and on a phone the button that opens the steps.
 - **The eleven steps**, down the dock, grouped under the four phases, a 1px guide running behind
   their numbers. A step is normal, open (lime with its own ink, semibold) or dimmed (.42): three
-  states that read without relying on colour.
+  states that read without relying on colour. The guide does a job: with a step open, the
+  stretch from the step before it is lime, which says where you came from.
 - **The two gates, a barrier across the list** between 06 and 07: a purple rule and "2 Gates,
-  nothing passes unchecked". It is not a step and cannot be clicked like one.
+  nothing passes unchecked". It is not a step and cannot be clicked like one. Once the open step
+  is past it, the barrier fills solid purple with ink text: you have been through there.
 - **The areas** Method, Tooling, Example and State, under a rule.
 
 Only the list of steps may scroll inside the dock, and at 1440×900 it does not need to.
@@ -68,10 +71,14 @@ pixel.
 
 - **A step's stage:** its place in the procedure and a pill to the next step, its phase, the
   title, who carries it (Rootshift in lime, the people in muted text, joined by an arrow from
-  who produces to who decides), What and Why side by side, and for the five tool-dependent steps a sky
+  who produces to who decides), then what the step needs and what it produces, with an arrow
+  between them and the same words where one step's output is the next one's input, then What and
+  Why side by side, and for the five tool-dependent steps a sky
   pill and callout naming the file that covers them (the plug for 04, 05, 08 and 09, the adapter
   for 10). Then the cost with Bun where there is one, and In practice.
-- **An area's stage:** the same anatomy, then the area's content.
+- **An area's stage:** the same anatomy, then the area's content. Procedure opens with How It
+  Flows: what happens to the contract, line by line, with the steps each line covers at the side.
+  It is where the landing's pill goes when no path is chosen.
 - Up and down (and left and right) move to the previous and next step, on the chosen path if
   there is one. Escape goes back to the landing, and a second Escape clears the path.
 - The URL still updates (`#/step/...`), so a link to a step opens with that step lit in the dock.
@@ -135,8 +142,10 @@ holds, appears only where it is true, and sits next to the words it is about.
 - **Badges and pills.** One shape, solid fill, never an opacity. Four meanings only: purple for
   what a step needs, green for complete, sky for partial and for what depends on your tool, pink
   for missing. Where you are is the one lime row in the dock, with lime's own ink.
-- **Content as data.** Everything readable lives in `src/data`. Correcting a sentence or adding a
-  step must never mean editing a component.
+- **Content as data.** Everything readable lives in `src/data`, as `{ en, es }`. Correcting a
+  sentence or adding a step must never mean editing a component.
+- **The glossary.** In Spanish the terms in `src/data/glossary.ts` stay in English. A new term
+  that names something in Rootshift goes there, once, not into one page's judgement.
 - **The anonymisation.** No names, no decision identifiers, no project identifiers, no internal
   file paths, nothing about that project's consent or retention decisions. This repository is
   public.

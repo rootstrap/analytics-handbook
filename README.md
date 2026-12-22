@@ -44,6 +44,7 @@ Vite 5 and React 18, TypeScript, no UI framework and no CSS framework. The whole
 src/
   data/        all content, typed. Editing the handbook means editing these files.
     map.ts       the copy around the content: the dock, the landing, the stage labels
+    glossary.ts  the terms that stay in English in Spanish, with their glosses
     areas.ts     the six areas and their level-1 copy
     steps.ts     the eleven steps
     tools.ts     tool coverage, the plug checklist, open items, the paths
@@ -52,7 +53,8 @@ src/
   components/  Dock, Sprite, Tile, Badge, CoverageBar
   routes/      MapView (the landing), StepView, AreaView: the three stages
   styles/      tokens.css, base.css, views.css
-  lib/         a hash router, where.ts (what a route has open), the bold/italic helper
+  lib/         a hash router, where.ts (what a route has open), i18n.ts (the locale and t()),
+               gloss.ts (a term's gloss on its first appearance), the bold/italic helper
 ```
 
 `App.tsx` is the shell: the dock, and the stage beside it that the route chooses.
@@ -101,6 +103,16 @@ Three deliberate departures, written down so they are choices rather than drift:
    with no glyphs. These sprites occupy the slot the source system gives to decorative shape
    illustrations, not the one it gives to functional icons. They are 16×16, four colours at most,
    and every one sits beside a word rather than instead of one.
+
+**Two languages.** Every visible string is `{ en, es }`, read through `t()`. The locale is in
+the URL: `#/es/step/turn-analytics-on` is the same step in Spanish, and no prefix means English.
+The last choice is kept for the next visit, and the URL wins over it. The EN · ES toggle at the
+top right of the dock keeps you on the same page. In Spanish, the names of things that exist in
+Rootshift (contract, capability, plug, adapter, gate, the lifecycle states and the rest in
+`src/data/glossary.ts`) stay in English and carry a short gloss the first time they appear in a
+page's prose. A link preview never reads what follows the `#`, so the Spanish card lives at
+`/es/` (`public/es/index.html`), which sends a person on to `#/es/`. There is one `og.png`, in
+English, for both. This README stays in English.
 
 Badges and pills are one shape, always a solid fill, never an opacity. Four meanings and nothing
 else: purple for what a step needs, green for complete, sky for partial and for what depends on
